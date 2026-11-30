@@ -532,6 +532,270 @@ def plot_peak_error_heatmap(
         plt.show()
     plt.close(fig)
 
+def _load_metrics_from_npz(npz_path):
+    """Extract or compute forward (4 elements) and reverse (6 spectra) R2 and RMSE."""
+    data = np.load(Path(npz_path).resolve(), allow_pickle=True)
+    keys = set(data.files)
+    out = {}
+
+    # Option A: Pre-computed metric arrays stored directly in the .npz
+    if {"fwd_r2", "fwd_rmse"}.issubset(keys):
+        out["fwd_r2"] = np.asarray(data["fwd_r2"], dtype=float)[:4]
+        out["fwd_rmse"] = np.asarray(data["fwd_rmse"], dtype=float)[:4]
+    # Option B: Out-of-fold concentration predictions (N, >=4)
+    elif {"y_true_cv", "y_pred_cv"}.issubset(keys) or {"y_true", "y_pred"}.issubset(keys):
+        yt_key = "y_true_cv" if "y_true_cv" in keys else "y_true"
+        yp_key = "y_pred_cv" if "y_pred_cv" in keys else "y_pred"
+        y_true = np.asarray(data[yt_key], dtype=float)[:, :4]
+        y_pred = np.asarray(data[yp_key], dtype=float)[:, :4]
+
+        ss_res = np.sum((y_true - y_pred) ** 2, axis=0)
+        ss_tot = np.sum((y_true - np.mean(y_true, axis=0, keepdims=True)) ** 2, axis=0)
+        out["fwd_r2"] = 1.0 - (ss_res / np.maximum(ss_tot, 1e-12))
+        out["fwd_rmse"] = np.sqrt(np.mean((y_true - y_pred) ** 2, axis=0))
+
+    # Option A (Reverse): Pre-computed metric arrays
+    if {"rev_r2", "rev_rmse"}.issubset(keys):
+        out["rev_r2"] = np.asarray(data["rev_r2"], dtype=float)[:6]
+        out["rev_rmse_e3"] = np.asarray(data["rev_rmse"], dtype=float)[:6] * 1e3
+    # Option B (Reverse): 6 representative test spectra (6, 10000)
+    elif {"x_true_plot_cv", "x_pred_plot_cv"}.issubset(keys) or {"x_true_plot", "x_pred_plot"}.issubset(keys):
+        xt_key = "x_true_plot_cv" if "x_true_plot_cv" in keys else "x_true_plot"
+        xp_key = "x_pred_plot_cv" if "x_pred_plot_cv" in keys else "x_pred_plot"
+        x_true = np.asarray(data[xt_key], dtype=float)[:6]
+        x_pred = np.asarray(data[xp_key], dtype=float)[:6]
+
+        ss_res_x = np.sum((x_true - x_pred) ** 2, axis=1)
+        ss_tot_x = np.sum((x_true - np.mean(x_true, axis=1, keepdims=True)) ** 2, axis=1)
+        out["rev_r2"] = 1.0 - (ss_res_x / np.maximum(ss_tot_x, 1e-12))
+        out["rev_rmse_e3"] = np.sqrt(np.mean((x_true - x_pred) ** 2, axis=1)) * 1e3
+
+    return out
+
+def r2_rmse_2x2(
+        input_npz,
+        pls_npz=None,
+        cnn_npz=None,
+        mlp_npz=None,
+        out_dir=None,
+):
+    input_npz = Path(input_npz).resolve()
+    save_dir = Path(out_dir).resolve() if out_dir is not None else input_npz.parent
+    save_dir.mkdir(parents=True, exist_ok=True)
+
+    # =============================================================================
+    # 1. Load Metrics from .npz (with Table 2 Baselines as Defaults for PLS/CNN/MLP)
+    # =============================================================================
+    fwd_labels = ["Ce", "Gd", "Sm", "U"]
+    rev_labels = ["Ce", "Gd", "Sm", "U", "Complex", "Trace"]
+
+    fwd_r2 = {
+        "PLS":    np.array([0.838,  0.294, -0.104, 0.328]),
+        "ConvNN": np.array([0.961,  0.562,  0.029, 0.551]),  # 1D CNN
+    }
+    fwd_rmse = {
+        "PLS":    np.array([0.451, 0.689, 0.578, 0.686]),
+        "ConvNN": np.array([0.222, 0.543, 0.542, 0.561]),     # 1D CNN
+    }
+    rev_r2 = {
+        "PLS":    np.array([0.703, 0.201,  0.227,  0.075, 0.669, 0.877]),
+        "ConvNN": np.array([0.760, 0.591, -4.211, -0.365, 0.973, 0.971]),  # MLP
+    }
+    rev_rmse_e3 = {
+        "PLS":    np.array([5.31, 8.78,  5.83,  9.51, 5.74, 3.48]),
+        "ConvNN": np.array([4.41, 6.28, 22.20, 11.60, 1.65, 1.70]),        # MLP (x10^-3)
+    }
+
+    # Optional baseline overrides from .npz caches
+    if pls_npz is not None:
+        pls_m = _load_metrics_from_npz(pls_npz)
+        if "fwd_r2" in pls_m:
+            fwd_r2["PLS"], fwd_rmse["PLS"] = pls_m["fwd_r2"], pls_m["fwd_rmse"]
+        if "rev_r2" in pls_m:
+            rev_r2["PLS"], rev_rmse_e3["PLS"] = pls_m["rev_r2"], pls_m["rev_rmse_e3"]
+
+    if cnn_npz is not None:
+        cnn_m = _load_metrics_from_npz(cnn_npz)
+        if "fwd_r2" in cnn_m:
+            fwd_r2["ConvNN"], fwd_rmse["ConvNN"] = cnn_m["fwd_r2"], cnn_m["fwd_rmse"]
+
+    if mlp_npz is not None:
+        mlp_m = _load_metrics_from_npz(mlp_npz)
+        if "rev_r2" in mlp_m:
+            rev_r2["ConvNN"], rev_rmse_e3["ConvNN"] = mlp_m["rev_r2"], mlp_m["rev_rmse_e3"]
+
+    # Primary p3VAE metrics from input_npz
+    p3_m = _load_metrics_from_npz(input_npz)
+    if "fwd_r2" not in p3_m or "rev_r2" not in p3_m:
+        raise KeyError(
+            f"{input_npz.name} is missing required prediction arrays "
+            "('y_true_cv'/'y_pred_cv' and 'x_true_plot_cv'/'x_pred_plot_cv')."
+        )
+    fwd_r2["p3VAE"] = p3_m["fwd_r2"]
+    fwd_rmse["p3VAE"] = p3_m["fwd_rmse"]
+    rev_r2["p3VAE"] = p3_m["rev_r2"]
+    rev_rmse_e3["p3VAE"] = p3_m["rev_rmse_e3"]
+
+    # Print extracted p3VAE Table 2 values for verification
+    print(f"\nComputed p3VAE metrics from {input_npz.name}:")
+    print("  Forward R2  :", dict(zip(fwd_labels, np.round(fwd_r2["p3VAE"], 3))))
+    print("  Forward RMSE:", dict(zip(fwd_labels, np.round(fwd_rmse["p3VAE"], 3))))
+    print("  Reverse R2  :", dict(zip(rev_labels, np.round(rev_r2["p3VAE"], 3))))
+    print("  Reverse RMSE (x1e-3):", dict(zip(rev_labels, np.round(rev_rmse_e3["p3VAE"], 2))))
+
+    # =============================================================================
+    # 2. Publication Styling & Colorblind-Safe Palette
+    # =============================================================================
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+        "font.size": 9.5,
+        "axes.titlesize": 10.5,
+        "axes.labelsize": 9.5,
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "legend.fontsize": 9.5,
+        "axes.linewidth": 0.9,
+    })
+
+    STYLES = {
+        "PLS":    dict(color="#4E79A7", marker="s", s=52, dx=-0.16, zorder=3, label="PLS (Forward / Reverse)"),
+        "ConvNN": dict(color="#F28E2B", marker="^", s=60, dx=0.00,  zorder=4, label="Conventional NN (1D CNN / MLP)"),
+        "p3VAE":  dict(color="#C0392B", marker="o", s=62, dx=0.16,  zorder=5, label="p³VAE (Proposed)"),
+    }
+
+    def plot_grouped_points(ax, labels, data_dict, ylabel, title, ylim=None, ref_lines=None):
+        x = np.arange(len(labels))
+
+        vals_matrix = np.array([data_dict[m] for m in STYLES])
+        y_min = vals_matrix.min(axis=0)
+        y_max = vals_matrix.max(axis=0)
+        if ylim is not None:
+            y_min = np.clip(y_min, ylim[0], ylim[1])
+            y_max = np.clip(y_max, ylim[0], ylim[1])
+        ax.vlines(x, y_min, y_max, color="#CCCCCC", linewidth=1.1, zorder=1)
+
+        if ref_lines:
+            for y_ref, ls in ref_lines:
+                ax.axhline(y_ref, color="#888888", linestyle=ls, linewidth=0.9, zorder=1)
+
+        for model_key, st in STYLES.items():
+            y = np.asarray(data_dict[model_key], dtype=float)
+            mask = np.ones_like(y, dtype=bool)
+            if ylim is not None:
+                mask = (y >= ylim[0]) & (y <= ylim[1])
+            ax.scatter(
+                x[mask] + st["dx"], # type: ignore
+                y[mask],
+                color=st["color"],
+                marker=st["marker"],
+                s=st["s"],
+                edgecolors="black",
+                linewidths=0.6,
+                zorder=st["zorder"],
+                label=st["label"],
+            )
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels)
+        ax.set_xlim(-0.55, len(labels) - 0.45)
+        if ylim is not None:
+            ax.set_ylim(*ylim)
+        ax.set_ylabel(ylabel)
+        ax.set_title(title, fontweight="bold", pad=8)
+        ax.grid(axis="y", linestyle=":", alpha=0.55, zorder=0)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+    # =============================================================================
+    # 3. Build 2x2 Figure
+    # =============================================================================
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 7.2))
+    (ax_a, ax_b), (ax_c, ax_d) = axes
+
+    # (a) Forward R^2
+    plot_grouped_points(
+        ax_a, fwd_labels, fwd_r2,
+        ylabel=r"Coefficient of Determination ($R^2$)",
+        title="(a) Forward Quantification — $R^2$",
+        ylim=(-0.22, 1.08),
+        ref_lines=[(0.0, "--"), (1.0, ":")],
+    )
+
+    # (b) Forward RMSE
+    plot_grouped_points(
+        ax_b, fwd_labels, fwd_rmse,
+        ylabel="RMSE (wt%)",
+        title="(b) Forward Quantification — RMSE",
+        ylim=(0.0, 0.78),
+    )
+
+    # (c) Reverse R^2 (clip at -0.55 and annotate any outlier below axis bound)
+    c_ylim = (-0.55, 1.08)
+    plot_grouped_points(
+        ax_c, rev_labels, rev_r2,
+        ylabel=r"Coefficient of Determination ($R^2$)",
+        title=r"(c) Reverse Spectral Prediction — $R^2$",
+        ylim=c_ylim,
+        ref_lines=[(0.0, "--"), (1.0, ":")],
+    )
+    for model_key, vals in rev_r2.items():
+        short_name = "MLP" if model_key == "ConvNN" else model_key
+        for idx, val in enumerate(vals):
+            if val < c_ylim[0]:
+                ax_c.annotate(
+                    f"{short_name}: {val:.2f}",
+                    xy=(idx + STYLES[model_key]["dx"], c_ylim[0] + 0.02), # type: ignore
+                    xytext=(idx + 0.35, c_ylim[0] + 0.21),
+                    fontsize=8.2,
+                    fontweight="bold",
+                    color="#B85D00",
+                    arrowprops=dict(arrowstyle="->", color=STYLES[model_key]["color"], lw=1.2),
+                )
+
+    # (d) Reverse RMSE (clip at 13.5e-3 and annotate any outlier above axis bound)
+    d_ylim = (0.0, 13.5)
+    plot_grouped_points(
+        ax_d, rev_labels, rev_rmse_e3,
+        ylabel=r"Spectral RMSE ($\times 10^{-3}$ a.u.)",
+        title="(d) Reverse Spectral Prediction — RMSE",
+        ylim=d_ylim,
+    )
+    for model_key, vals in rev_rmse_e3.items():
+        short_name = "MLP" if model_key == "ConvNN" else model_key
+        for idx, val in enumerate(vals):
+            if val > d_ylim[1]:
+                ax_d.annotate(
+                    f"{short_name}: {val:.1f}",
+                    xy=(idx + STYLES[model_key]["dx"], d_ylim[1] - 0.2), # type: ignore
+                    xytext=(idx + 0.35, d_ylim[1] - 2.1),
+                    fontsize=8.2,
+                    fontweight="bold",
+                    color="#B85D00",
+                    arrowprops=dict(arrowstyle="->", color=STYLES[model_key]["color"], lw=1.2),
+                )
+
+    # Shared top legend
+    handles, labels = ax_a.get_legend_handles_labels()
+    fig.legend(
+        handles, labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.99),
+        ncol=3,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#DDDDDD",
+    )
+
+    plt.tight_layout(rect=(0, 0, 1, 0.93))
+
+    png_path = save_dir / "Figure2_Model_Comparison.png"
+    pdf_path = save_dir / "Figure2_Model_Comparison.pdf"
+    fig.savefig(png_path, dpi=600, bbox_inches="tight")
+    fig.savefig(pdf_path, bbox_inches="tight")
+    print(f"Saved {png_path} (600 DPI) and {pdf_path}")
+    plt.close(fig)
+
 if __name__ == '__main__':
     print('Hi')
 

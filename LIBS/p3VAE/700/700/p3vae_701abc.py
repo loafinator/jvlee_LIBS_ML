@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 """
-jvlee_LIBS_ML > LIBS > p3VAE > 700 > p3vae_701a.py
+jvlee_LIBS_ML > LIBS > p3VAE > 700 > p3vae_701abc.py
 Combines p3vae_615's 1D-CNN + split physical/matrix head architecture and free-bits KL loss
 with p3vae_700's memory-safe, benchmark-aligned pipeline for processed-data_20261110b:
 - Uses blake2b-fingerprinted 7-fold splits shared across PLS, 1D-CNN, Rev-PLS, and Rev-MLP
@@ -14,6 +14,8 @@ Fix the drop from making physics decoder purely empirical:
 - Heavily penalize z_mat by increasing beta_KL --> 701c
 - Add weight decay on head_phys of single shot blanks --> 701d
 - Add dropout on head_phys of single shot blanks --> 701e
+- 701a + 701b --> 701ab
+- 701a + 701b + 701c --> 701abc
 """
 
 import os
@@ -39,7 +41,7 @@ from datetime import datetime
 from typing import Any, cast
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from setup import add_project_root_to_path
 add_project_root_to_path(parent_generation=1)
 
@@ -111,28 +113,40 @@ class BankedPhysicsDecoder(nn.Module):
         df = pd.read_csv(master_table_path)
         centers = torch.tensor(df['wavelength_nm'].values, dtype=torch.float32)
         amps = torch.tensor(df['base_intensity'].values, dtype=torch.float32)
-        amps = amps / amps.max()
         wl = wl_grid.detach().cpu().float()
         gammas = torch.logspace(math.log10(g_min), math.log10(g_max), n_gamma)
 
-        bank = torch.zeros(n_gamma, n_elements, wl.numel())
-        for k, g in enumerate(gammas):
-            for e in range(n_elements):
-                # Map channel 'e' to line table entry via name or original feature index
-                if 'element' in df.columns and elem_names is not None:
-                    m = (df['element'].astype(str).values == elem_names[e])
-                elif keep_idx is not None:
-                    m = (df['elem_idx'].values == keep_idx[e])
-                else:
-                    m = (df['elem_idx'].values == e)
+        elem_col = None
+        if 'element' in df.columns:
+            # Handles both 'Ce' and ion-labeled entries like 'Ce I' / 'Ce II'
+            elem_col = np.array([s.split()[0] for s in df['element'].astype(str).str.strip()])
 
-                c, a = centers[m], amps[m]
+        bank = torch.zeros(n_gamma, n_elements, wl.numel())
+        for e in range(n_elements):
+            if elem_col is not None and elem_names is not None:
+                m = (elem_col == elem_names[e])
+            elif keep_idx is not None:
+                m = (df['elem_idx'].values == keep_idx[e])
+            else:
+                m = (df['elem_idx'].values == e)
+
+            label = elem_names[e] if elem_names is not None else str(e)
+            assert m.sum() > 0, f"No NIST lines matched element '{label}' in {master_table_path}" # type: ignore
+
+            c, a = centers[m], amps[m]
+            for k, g in enumerate(gammas):
                 for i in range(0, len(c), 256):
                     d = (wl[None, :] - c[i:i + 256, None]) ** 2 + g ** 2 + 1e-6
                     bank[k, e] += (a[i:i + 256, None] * (g / math.pi) / d).sum(0)
+
+        # Normalize per element so each element's max profile peak = 1.0 while preserving
+        # exact intra-element NIST line ratios; raw_elem_gain learns empirical sensitivity.
+        bank = bank / bank.amax(dim=(0, 2), keepdim=True).clamp(min=1e-8)
+
         self.register_buffer('bank', bank)
         self.register_buffer('log_g', gammas.log())
         self.G = n_gamma
+        self.raw_elem_gain = nn.Parameter(torch.zeros(n_elements))  # softplus(0) ≈ 0.693
 
     def forward(self, conc: torch.Tensor, broadening: torch.Tensor, chunk_size: int | None = None) -> torch.Tensor:
         with torch.autocast(device_type=conc.device.type, enabled=False):
@@ -143,7 +157,8 @@ class BankedPhysicsDecoder(nn.Module):
             lo = pos.floor().clamp(0, self.G - 2).long()
             w = (pos - lo).clamp(0, 1)[:, None, None]
             prof = (1 - w) * self.bank[lo] + w * self.bank[lo + 1]  # [B, E, W]
-            return torch.einsum('be,bew->bw', conc, prof)
+            gain = F.softplus(self.raw_elem_gain).to(conc.dtype)    # [E]
+            return torch.einsum('be,e,bew->bw', conc, gain, prof)
 
 
 class PhysicsInformedVAE(nn.Module):
@@ -234,6 +249,7 @@ class PhysicsInformedVAE(nn.Module):
 
         # Initialize residual scale small (0.05) so physics decoder handles primary line fitting
         self.residual_scale = nn.Parameter(torch.tensor([0.05]))
+        self.register_buffer("res_gate", torch.tensor(1.0))
 
         nn.init.constant_(self.fc_logvar_matrix.weight, 0.0)
         nn.init.constant_(self.fc_logvar_matrix.bias, 0.0)
@@ -278,7 +294,7 @@ class PhysicsInformedVAE(nn.Module):
 
         # 5. Spectrum Reconstruction
         ideal_physics_spectrum = self.physics_decoder(concentrations, broadening, chunk_size=CHUNK_SIZE)
-        matrix_residual = self.matrix_decoder(z_matrix) * self.residual_scale
+        matrix_residual = self.matrix_decoder(z_matrix) * self.residual_scale * self.res_gate
         reconstructed_spectrum = ideal_physics_spectrum + matrix_residual
 
         return {
@@ -319,7 +335,7 @@ class PhysicsVAELoss(nn.Module):
     def _kl_divergence(
         mu: torch.Tensor,
         logvar: torch.Tensor,
-        free_bits: float = 0.001,
+        free_bits: float = 0.1,
     ) -> torch.Tensor:
         kl_elementwise = -0.5 * (1 + logvar - mu.pow(2) - logvar.exp())
         kl_clamped = torch.clamp(kl_elementwise, min=free_bits)
@@ -1042,8 +1058,8 @@ def train_one_fold(
     criterion = PhysicsVAELoss(
         element_weights=element_weights,
         alpha_recon=1.0,
-        beta_sup=20.0,
-        gamma_kl=1e-2,
+        beta_sup=100.0,
+        gamma_kl=1e-4,
         use_log_conc=False,
     ).to(device_obj)
 
@@ -1065,6 +1081,7 @@ def train_one_fold(
         model.train()
         tr_loss = 0.0
         n_tr_seen = 0
+        raw_model.res_gate.fill_(0.15 if epoch <= 15 else 1.0)
 
         for batch in iter_batches(X_cv, Y_cv_norm, train_idx, batch_size, shuffle=True, drop_last=drop_last_train):
             spectra = batch['spectrum'].to(device_obj, non_blocking=True) / scale_gpu
@@ -1124,8 +1141,12 @@ def train_one_fold(
                 f"Recon {va_recon:.4f} | lr {optimizer.param_groups[0]['lr']:.2e}",
         )
 
-        # Schedule LR and checkpoint on Dopant MSE to align with reported OOF dopant metric
-        scheduler.step(va_dop_mse)
+        if epoch == 16:
+            # Reset best tracker when matrix decoder gate opens so checkpoints match eval mode
+            best_dop_mse = float('inf')
+            early_stopper.best_loss = float('inf')
+            early_stopper.counter = 0
+
         if va_dop_mse < best_dop_mse:
             best_dop_mse, best_epoch = va_dop_mse, epoch
             torch.save({
@@ -1138,9 +1159,11 @@ def train_one_fold(
                 'va_recon': va_recon,
             }, save_path)
 
-        if early_stopper(va_dop_mse):
-            log(logger=logger, msg=f"[F{fold + 1}] Early stop at epoch {epoch} (Best Dopant RMSE: {math.sqrt(best_dop_mse) * MAX_WT_PERCENT:.4f} wt%)")
-            break
+        if epoch > 15:
+            scheduler.step(va_dop_mse)
+            if early_stopper(va_dop_mse):
+                log(logger=logger, msg=f"[F{fold + 1}] Early stop at epoch {epoch} (Best Dopant RMSE: {math.sqrt(best_dop_mse) * MAX_WT_PERCENT:.4f} wt%)")
+                break
 
     # ---- Out-of-Fold Evaluation from BEST Checkpoint (Streaming SSE + Plot Rows) ----
     ckpt = torch.load(save_path, map_location=device_obj)
@@ -1270,7 +1293,7 @@ def main(
     decoder_dir.mkdir(parents=True, exist_ok=True)
     master_table_path = Path(master_table_path).resolve()
 
-    log_path = LOG_DIR / f"p3vae701c_{dataset_tag}_{mode_tag}_{TIMESTAMP}.txt"
+    log_path = LOG_DIR / f"p3vae701abc_{dataset_tag}_{mode_tag}_{TIMESTAMP}.txt"
     logger = get_worker_logger(log_path.stem)
 
     # 1. Load Data (Optional subsample for fast smoke testing without overwriting split cache)
@@ -1394,7 +1417,7 @@ def main(
 
     print(f"\n--- Training P3VAE across Folds {run_folds} [{'Syn+Exp' if include_synthetic else 'Exp Only'}] ---")
     for k in run_folds:
-        fold_ckpt = TRAINED_MODEL_DIR / f"p3vae701c_{dataset_tag}_{mode_tag}_{TIMESTAMP}_fold{k + 1}.pt"
+        fold_ckpt = TRAINED_MODEL_DIR / f"p3vae701abc_{dataset_tag}_{mode_tag}_{TIMESTAMP}_fold{k + 1}.pt"
         res = train_one_fold(
             X_cv=X_cv,
             row_maxes_cv=row_maxes_cv,
@@ -1696,15 +1719,15 @@ def main(
 
 if __name__ == "__main__":
     main(
-        h5_file="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261110b.h5",
-        split_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261110b",
-        output_dir=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261110b/exp/701c"),
-        encoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp/701c",
-        decoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701c",
+        h5_file="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261120.h5",
+        split_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261120",
+        output_dir=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261120/exp/701abc"),
+        encoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp/701abc",
+        decoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701abc",
         master_table_path="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/master_line_table.csv",
         include_synthetic=False,
         seeds=SEEDS,
-        dataset_tag='20261110b',
+        dataset_tag='20261120',
         target_names=['Ce', 'Gd', 'Sm', 'U'],
         include_lbx=False,
         sample_nums=None,

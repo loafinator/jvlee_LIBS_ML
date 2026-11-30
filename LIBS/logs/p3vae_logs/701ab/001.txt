@@ -1,0 +1,425 @@
+Added to the sys.path: /lustre/home/leejv2/git_repos
+file_type_processing.py loading...
+speak.py loading...
+data_prep.py loading ...
+plotting.py loading...
+Added to the sys.path: /lustre/home/leejv2/git_repos
+debug.py loading...
+xpu_setup.py loading...
+gpu_setup.py loading...
+=== Starting Memory-Safe P3VAE (615 Arch) Encoder + Decoder Benchmark Pipeline [cuda] ===
+Dataset: 20261120 (exp) | Folds: 7 | Seeds: [42]
+Loaded 347985 total shots | Real: 147985 | Synthetic: 200000
+ℹ️ Host 'K' max is 44.15 wt% (> 12.0); scaling by 45.0 wt% to prevent [0,1] clamping.
+ℹ️ Host 'Cl' max is 63.43 wt% (> 12.0); scaling by 64.0 wt% to prevent [0,1] clamping.
+[Range Check] Fold 0: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 1: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 3.372 / train 6.040
+[Range Check] Fold 2: Ce: val 2.842 / train 2.842 | Gd: val 2.746 / train 2.937 | Sm: val 5.268 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 3: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 4: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 5: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.268 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 6: Ce: val 2.842 / train 2.842 | Gd: val 2.746 / train 2.937 | Sm: val 5.268 / train 5.857 | U: val 6.040 / train 6.040
+
+--- Training P3VAE across Folds [0, 1, 2, 3, 4, 5, 6] [Exp Only] ---
+[F1/7] spec_scaler scale_ = 0.61381
+=== Fold 1/7: train 106162 | val 17963 ===
+[F1] Epoch 001/200 [25.0s] | Train 4.1501 | Val 2.8761 | Dopant RMSE 0.5256 wt% | Recon 2.3060 | lr 1.00e-03
+[F1] Epoch 002/200 [24.9s] | Train 2.7862 | Val 2.6700 | Dopant RMSE 0.4950 wt% | Recon 2.1680 | lr 1.00e-03
+[F1] Epoch 003/200 [20.2s] | Train 2.6217 | Val 2.3167 | Dopant RMSE 0.3718 wt% | Recon 2.0176 | lr 1.00e-03
+[F1] Epoch 004/200 [24.3s] | Train 2.4811 | Val 2.1189 | Dopant RMSE 0.3060 wt% | Recon 1.8921 | lr 1.00e-03
+[F1] Epoch 005/200 [24.7s] | Train 2.3567 | Val 2.0283 | Dopant RMSE 0.3356 wt% | Recon 1.7463 | lr 1.00e-03
+[F1] Epoch 006/200 [21.7s] | Train 2.2462 | Val 2.3143 | Dopant RMSE 0.4656 wt% | Recon 1.8297 | lr 1.00e-03
+[F1] Epoch 007/200 [21.0s] | Train 2.1488 | Val 1.8746 | Dopant RMSE 0.3428 wt% | Recon 1.5761 | lr 1.00e-03
+[F1] Epoch 008/200 [23.4s] | Train 2.0552 | Val 2.1022 | Dopant RMSE 0.4853 wt% | Recon 1.5924 | lr 1.00e-03
+[F1] Epoch 009/200 [21.9s] | Train 1.9738 | Val 1.9502 | Dopant RMSE 0.4504 wt% | Recon 1.5149 | lr 1.00e-03
+[F1] Epoch 010/200 [22.8s] | Train 1.8948 | Val 1.6788 | Dopant RMSE 0.3277 wt% | Recon 1.4277 | lr 1.00e-03
+[F1] Epoch 011/200 [23.0s] | Train 1.8235 | Val 1.5988 | Dopant RMSE 0.3065 wt% | Recon 1.3552 | lr 1.00e-03
+[F1] Epoch 012/200 [24.7s] | Train 1.7501 | Val 1.6266 | Dopant RMSE 0.3577 wt% | Recon 1.3242 | lr 1.00e-03
+[F1] Epoch 013/200 [22.6s] | Train 1.6729 | Val 1.7029 | Dopant RMSE 0.3911 wt% | Recon 1.3689 | lr 1.00e-03
+[F1] Epoch 014/200 [20.0s] | Train 1.6031 | Val 1.5200 | Dopant RMSE 0.3262 wt% | Recon 1.2691 | lr 1.00e-03
+[F1] Epoch 015/200 [20.2s] | Train 1.5443 | Val 1.5653 | Dopant RMSE 0.3656 wt% | Recon 1.2776 | lr 1.00e-03
+[F1] Epoch 016/200 [21.7s] | Train 0.6408 | Val 0.5264 | Dopant RMSE 0.3218 wt% | Recon 0.3152 | lr 1.00e-03
+[F1] Epoch 017/200 [22.2s] | Train 0.5035 | Val 0.6257 | Dopant RMSE 0.3963 wt% | Recon 0.3075 | lr 1.00e-03
+[F1] Epoch 018/200 [23.7s] | Train 0.4709 | Val 0.8257 | Dopant RMSE 0.4782 wt% | Recon 0.3659 | lr 1.00e-03
+[F1] Epoch 019/200 [23.7s] | Train 0.4468 | Val 0.6105 | Dopant RMSE 0.3823 wt% | Recon 0.3155 | lr 1.00e-03
+[F1] Epoch 020/200 [25.8s] | Train 0.4288 | Val 0.6299 | Dopant RMSE 0.4105 wt% | Recon 0.2901 | lr 1.00e-03
+[F1] Epoch 021/200 [19.7s] | Train 0.4173 | Val 0.5031 | Dopant RMSE 0.3430 wt% | Recon 0.2647 | lr 1.00e-03
+[F1] Epoch 022/200 [19.9s] | Train 0.3878 | Val 0.4647 | Dopant RMSE 0.3196 wt% | Recon 0.2571 | lr 5.00e-04
+[F1] Epoch 023/200 [20.8s] | Train 0.3708 | Val 0.4888 | Dopant RMSE 0.3303 wt% | Recon 0.2674 | lr 5.00e-04
+[F1] Epoch 024/200 [24.6s] | Train 0.3656 | Val 0.4918 | Dopant RMSE 0.3418 wt% | Recon 0.2551 | lr 5.00e-04
+[F1] Epoch 025/200 [25.0s] | Train 0.3626 | Val 0.4886 | Dopant RMSE 0.3405 wt% | Recon 0.2535 | lr 5.00e-04
+[F1] Epoch 026/200 [20.4s] | Train 0.3595 | Val 0.5024 | Dopant RMSE 0.3502 wt% | Recon 0.2540 | lr 5.00e-04
+[F1] Epoch 027/200 [23.9s] | Train 0.3567 | Val 0.4777 | Dopant RMSE 0.3334 wt% | Recon 0.2522 | lr 5.00e-04
+[F1] Epoch 028/200 [22.3s] | Train 0.3481 | Val 0.4932 | Dopant RMSE 0.3468 wt% | Recon 0.2496 | lr 2.50e-04
+[F1] Epoch 029/200 [24.8s] | Train 0.3413 | Val 0.4684 | Dopant RMSE 0.3282 wt% | Recon 0.2496 | lr 2.50e-04
+[F1] Epoch 030/200 [24.6s] | Train 0.3391 | Val 0.4658 | Dopant RMSE 0.3277 wt% | Recon 0.2479 | lr 2.50e-04
+[F1] Epoch 031/200 [22.8s] | Train 0.3379 | Val 0.4702 | Dopant RMSE 0.3314 wt% | Recon 0.2474 | lr 2.50e-04
+[F1] Epoch 032/200 [19.8s] | Train 0.3372 | Val 0.4736 | Dopant RMSE 0.3334 wt% | Recon 0.2483 | lr 2.50e-04
+[F1] Epoch 033/200 [25.8s] | Train 0.3340 | Val 0.4703 | Dopant RMSE 0.3327 wt% | Recon 0.2458 | lr 1.25e-04
+[F1] Epoch 034/200 [24.3s] | Train 0.3319 | Val 0.4651 | Dopant RMSE 0.3288 wt% | Recon 0.2457 | lr 1.25e-04
+[F1] Epoch 035/200 [25.5s] | Train 0.3313 | Val 0.4725 | Dopant RMSE 0.3347 wt% | Recon 0.2453 | lr 1.25e-04
+[F1] Epoch 036/200 [25.5s] | Train 0.3307 | Val 0.4696 | Dopant RMSE 0.3328 wt% | Recon 0.2450 | lr 1.25e-04
+[F1] Epoch 037/200 [23.6s] | Train 0.3301 | Val 0.4686 | Dopant RMSE 0.3321 wt% | Recon 0.2449 | lr 1.25e-04
+[F1] Epoch 038/200 [23.1s] | Train 0.3285 | Val 0.4716 | Dopant RMSE 0.3345 wt% | Recon 0.2446 | lr 6.25e-05
+[F1] Epoch 039/200 [22.5s] | Train 0.3278 | Val 0.4705 | Dopant RMSE 0.3339 wt% | Recon 0.2443 | lr 6.25e-05
+[F1] Epoch 040/200 [25.6s] | Train 0.3274 | Val 0.4705 | Dopant RMSE 0.3340 wt% | Recon 0.2442 | lr 6.25e-05
+[F1] Epoch 041/200 [23.7s] | Train 0.3270 | Val 0.4695 | Dopant RMSE 0.3332 wt% | Recon 0.2443 | lr 6.25e-05
+[F1] Epoch 042/200 [21.3s] | Train 0.3267 | Val 0.4723 | Dopant RMSE 0.3355 wt% | Recon 0.2440 | lr 6.25e-05
+[F1] Early stop at epoch 42 (Best Dopant RMSE: 0.3196 wt%)
+[F2/7] spec_scaler scale_ = 0.61192
+=== Fold 2/7: train 106986 | val 17139 ===
+[F2] Epoch 001/200 [21.0s] | Train 4.1308 | Val 3.9041 | Dopant RMSE 0.8825 wt% | Recon 2.3417 | lr 1.00e-03
+[F2] Epoch 002/200 [21.2s] | Train 2.6150 | Val 3.7116 | Dopant RMSE 0.8683 wt% | Recon 2.1938 | lr 1.00e-03
+[F2] Epoch 003/200 [21.5s] | Train 2.4483 | Val 3.5759 | Dopant RMSE 0.8643 wt% | Recon 2.0660 | lr 1.00e-03
+[F2] Epoch 004/200 [24.4s] | Train 2.3049 | Val 3.5955 | Dopant RMSE 0.9018 wt% | Recon 1.9363 | lr 1.00e-03
+[F2] Epoch 005/200 [26.1s] | Train 2.1836 | Val 3.4801 | Dopant RMSE 0.8985 wt% | Recon 1.8468 | lr 1.00e-03
+[F2] Epoch 006/200 [22.5s] | Train 2.0781 | Val 3.3552 | Dopant RMSE 0.8907 wt% | Recon 1.7473 | lr 1.00e-03
+[F2] Epoch 007/200 [26.0s] | Train 1.9837 | Val 3.0366 | Dopant RMSE 0.8225 wt% | Recon 1.6281 | lr 1.00e-03
+[F2] Epoch 008/200 [22.6s] | Train 1.8966 | Val 3.1032 | Dopant RMSE 0.8559 wt% | Recon 1.5938 | lr 1.00e-03
+[F2] Epoch 009/200 [25.9s] | Train 1.8184 | Val 2.9553 | Dopant RMSE 0.8340 wt% | Recon 1.5160 | lr 1.00e-03
+[F2] Epoch 010/200 [19.7s] | Train 1.7447 | Val 2.8861 | Dopant RMSE 0.8289 wt% | Recon 1.4644 | lr 1.00e-03
+[F2] Epoch 011/200 [22.3s] | Train 1.6724 | Val 2.9018 | Dopant RMSE 0.8426 wt% | Recon 1.4541 | lr 1.00e-03
+[F2] Epoch 012/200 [21.2s] | Train 1.6054 | Val 2.7745 | Dopant RMSE 0.8202 wt% | Recon 1.3925 | lr 1.00e-03
+[F2] Epoch 013/200 [18.9s] | Train 1.5424 | Val 2.7709 | Dopant RMSE 0.8296 wt% | Recon 1.3618 | lr 1.00e-03
+[F2] Epoch 014/200 [26.2s] | Train 1.4885 | Val 2.7678 | Dopant RMSE 0.8366 wt% | Recon 1.3391 | lr 1.00e-03
+[F2] Epoch 015/200 [20.2s] | Train 1.4416 | Val 2.7730 | Dopant RMSE 0.8449 wt% | Recon 1.3288 | lr 1.00e-03
+[F2] Epoch 016/200 [22.0s] | Train 0.5548 | Val 1.8284 | Dopant RMSE 0.8422 wt% | Recon 0.4147 | lr 1.00e-03
+[F2] Epoch 017/200 [24.0s] | Train 0.4274 | Val 1.9411 | Dopant RMSE 0.8696 wt% | Recon 0.4341 | lr 1.00e-03
+[F2] Epoch 018/200 [22.6s] | Train 0.4013 | Val 1.8825 | Dopant RMSE 0.8623 wt% | Recon 0.4007 | lr 1.00e-03
+[F2] Epoch 019/200 [25.8s] | Train 0.3867 | Val 1.8025 | Dopant RMSE 0.8468 wt% | Recon 0.3732 | lr 1.00e-03
+[F2] Epoch 020/200 [21.1s] | Train 0.3759 | Val 1.8303 | Dopant RMSE 0.8534 wt% | Recon 0.3791 | lr 1.00e-03
+[F2] Epoch 021/200 [19.0s] | Train 0.3670 | Val 1.7485 | Dopant RMSE 0.8345 wt% | Recon 0.3608 | lr 1.00e-03
+[F2] Epoch 022/200 [18.3s] | Train 0.3595 | Val 1.7374 | Dopant RMSE 0.8333 wt% | Recon 0.3539 | lr 1.00e-03
+[F2] Epoch 023/200 [24.6s] | Train 0.3530 | Val 1.7411 | Dopant RMSE 0.8261 wt% | Recon 0.3808 | lr 1.00e-03
+[F2] Epoch 024/200 [20.0s] | Train 0.3498 | Val 1.7508 | Dopant RMSE 0.8358 wt% | Recon 0.3592 | lr 1.00e-03
+[F2] Epoch 025/200 [25.4s] | Train 0.3443 | Val 1.7680 | Dopant RMSE 0.8383 wt% | Recon 0.3680 | lr 1.00e-03
+[F2] Epoch 026/200 [23.6s] | Train 0.3402 | Val 1.7165 | Dopant RMSE 0.8300 wt% | Recon 0.3440 | lr 1.00e-03
+[F2] Epoch 027/200 [20.1s] | Train 0.3374 | Val 1.8026 | Dopant RMSE 0.8509 wt% | Recon 0.3598 | lr 1.00e-03
+[F2] Epoch 028/200 [24.1s] | Train 0.3350 | Val 1.7458 | Dopant RMSE 0.8369 wt% | Recon 0.3500 | lr 1.00e-03
+[F2] Epoch 029/200 [22.3s] | Train 0.3225 | Val 1.6884 | Dopant RMSE 0.8233 wt% | Recon 0.3379 | lr 5.00e-04
+[F2] Epoch 030/200 [21.0s] | Train 0.3142 | Val 1.6883 | Dopant RMSE 0.8226 wt% | Recon 0.3398 | lr 5.00e-04
+[F2] Epoch 031/200 [22.5s] | Train 0.3126 | Val 1.7032 | Dopant RMSE 0.8272 wt% | Recon 0.3398 | lr 5.00e-04
+[F2] Epoch 032/200 [23.4s] | Train 0.3121 | Val 1.7049 | Dopant RMSE 0.8283 wt% | Recon 0.3383 | lr 5.00e-04
+[F2] Epoch 033/200 [20.0s] | Train 0.3120 | Val 1.7474 | Dopant RMSE 0.8378 wt% | Recon 0.3490 | lr 5.00e-04
+[F2] Epoch 034/200 [21.3s] | Train 0.3113 | Val 1.6978 | Dopant RMSE 0.8268 wt% | Recon 0.3355 | lr 5.00e-04
+[F2] Epoch 035/200 [24.0s] | Train 0.3102 | Val 1.7169 | Dopant RMSE 0.8317 wt% | Recon 0.3389 | lr 5.00e-04
+[F2] Epoch 036/200 [19.3s] | Train 0.3058 | Val 1.6944 | Dopant RMSE 0.8261 wt% | Recon 0.3344 | lr 2.50e-04
+[F2] Epoch 037/200 [23.4s] | Train 0.3032 | Val 1.6954 | Dopant RMSE 0.8269 wt% | Recon 0.3331 | lr 2.50e-04
+[F2] Epoch 038/200 [23.2s] | Train 0.3025 | Val 1.6994 | Dopant RMSE 0.8280 wt% | Recon 0.3333 | lr 2.50e-04
+[F2] Epoch 039/200 [20.7s] | Train 0.3022 | Val 1.7084 | Dopant RMSE 0.8305 wt% | Recon 0.3344 | lr 2.50e-04
+[F2] Epoch 040/200 [19.1s] | Train 0.3019 | Val 1.7014 | Dopant RMSE 0.8290 wt% | Recon 0.3323 | lr 2.50e-04
+[F2] Epoch 041/200 [20.8s] | Train 0.3001 | Val 1.6913 | Dopant RMSE 0.8263 wt% | Recon 0.3310 | lr 1.25e-04
+[F2] Epoch 042/200 [22.8s] | Train 0.2993 | Val 1.6981 | Dopant RMSE 0.8283 wt% | Recon 0.3312 | lr 1.25e-04
+[F2] Epoch 043/200 [25.8s] | Train 0.2989 | Val 1.6998 | Dopant RMSE 0.8290 wt% | Recon 0.3309 | lr 1.25e-04
+[F2] Epoch 044/200 [26.6s] | Train 0.2987 | Val 1.6999 | Dopant RMSE 0.8291 wt% | Recon 0.3305 | lr 1.25e-04
+[F2] Epoch 045/200 [26.2s] | Train 0.2984 | Val 1.6965 | Dopant RMSE 0.8277 wt% | Recon 0.3313 | lr 1.25e-04
+[F2] Epoch 046/200 [25.7s] | Train 0.2976 | Val 1.6991 | Dopant RMSE 0.8289 wt% | Recon 0.3304 | lr 6.25e-05
+[F2] Epoch 047/200 [24.0s] | Train 0.2974 | Val 1.6971 | Dopant RMSE 0.8283 wt% | Recon 0.3303 | lr 6.25e-05
+[F2] Epoch 048/200 [20.2s] | Train 0.2972 | Val 1.7021 | Dopant RMSE 0.8298 wt% | Recon 0.3302 | lr 6.25e-05
+[F2] Epoch 049/200 [22.7s] | Train 0.2971 | Val 1.6975 | Dopant RMSE 0.8285 wt% | Recon 0.3301 | lr 6.25e-05
+[F2] Epoch 050/200 [25.9s] | Train 0.2970 | Val 1.7015 | Dopant RMSE 0.8297 wt% | Recon 0.3300 | lr 6.25e-05
+[F2] Early stop at epoch 50 (Best Dopant RMSE: 0.8226 wt%)
+[F3/7] spec_scaler scale_ = 0.61166
+=== Fold 3/7: train 106056 | val 18069 ===
+[F3] Epoch 001/200 [17.8s] | Train 4.6750 | Val 2.7036 | Dopant RMSE 0.4096 wt% | Recon 2.3534 | lr 1.00e-03
+[F3] Epoch 002/200 [19.9s] | Train 2.7899 | Val 2.5067 | Dopant RMSE 0.3765 wt% | Recon 2.1994 | lr 1.00e-03
+[F3] Epoch 003/200 [22.2s] | Train 2.6285 | Val 2.4811 | Dopant RMSE 0.4077 wt% | Recon 2.1138 | lr 1.00e-03
+[F3] Epoch 004/200 [20.8s] | Train 2.4807 | Val 2.2663 | Dopant RMSE 0.3823 wt% | Recon 1.9444 | lr 1.00e-03
+[F3] Epoch 005/200 [23.4s] | Train 2.3524 | Val 2.0638 | Dopant RMSE 0.3101 wt% | Recon 1.8211 | lr 1.00e-03
+[F3] Epoch 006/200 [22.5s] | Train 2.2404 | Val 2.0021 | Dopant RMSE 0.3245 wt% | Recon 1.7438 | lr 1.00e-03
+[F3] Epoch 007/200 [23.2s] | Train 2.1384 | Val 2.3012 | Dopant RMSE 0.4184 wt% | Recon 1.9271 | lr 1.00e-03
+[F3] Epoch 008/200 [26.6s] | Train 2.0467 | Val 2.1303 | Dopant RMSE 0.4034 wt% | Recon 1.7579 | lr 1.00e-03
+[F3] Epoch 009/200 [21.6s] | Train 1.9609 | Val 3.1152 | Dopant RMSE 0.7473 wt% | Recon 1.9815 | lr 1.00e-03
+[F3] Epoch 010/200 [24.6s] | Train 1.8827 | Val 1.8285 | Dopant RMSE 0.3747 wt% | Recon 1.5079 | lr 1.00e-03
+[F3] Epoch 011/200 [25.0s] | Train 1.8117 | Val 1.8168 | Dopant RMSE 0.3754 wt% | Recon 1.5046 | lr 1.00e-03
+[F3] Epoch 012/200 [22.0s] | Train 1.7350 | Val 2.2181 | Dopant RMSE 0.5856 wt% | Recon 1.4896 | lr 1.00e-03
+[F3] Epoch 013/200 [18.7s] | Train 1.6648 | Val 1.7782 | Dopant RMSE 0.4009 wt% | Recon 1.4333 | lr 1.00e-03
+[F3] Epoch 014/200 [19.8s] | Train 1.5948 | Val 2.2023 | Dopant RMSE 0.5503 wt% | Recon 1.5862 | lr 1.00e-03
+[F3] Epoch 015/200 [20.5s] | Train 1.5357 | Val 1.6748 | Dopant RMSE 0.3895 wt% | Recon 1.3380 | lr 1.00e-03
+[F3] Epoch 016/200 [23.0s] | Train 0.6225 | Val 0.6649 | Dopant RMSE 0.3585 wt% | Recon 0.4046 | lr 1.00e-03
+[F3] Epoch 017/200 [21.8s] | Train 0.4909 | Val 0.7734 | Dopant RMSE 0.4223 wt% | Recon 0.4143 | lr 1.00e-03
+[F3] Epoch 018/200 [19.6s] | Train 0.4566 | Val 0.6621 | Dopant RMSE 0.3961 wt% | Recon 0.3454 | lr 1.00e-03
+[F3] Epoch 019/200 [19.7s] | Train 0.4333 | Val 0.6421 | Dopant RMSE 0.3854 wt% | Recon 0.3422 | lr 1.00e-03
+[F3] Epoch 020/200 [24.7s] | Train 0.4171 | Val 0.7150 | Dopant RMSE 0.4123 wt% | Recon 0.3724 | lr 1.00e-03
+[F3] Epoch 021/200 [22.8s] | Train 0.4046 | Val 0.7520 | Dopant RMSE 0.4172 wt% | Recon 0.4011 | lr 1.00e-03
+[F3] Epoch 022/200 [21.6s] | Train 0.3779 | Val 0.6296 | Dopant RMSE 0.3872 wt% | Recon 0.3269 | lr 5.00e-04
+[F3] Epoch 023/200 [20.8s] | Train 0.3617 | Val 0.5805 | Dopant RMSE 0.3576 wt% | Recon 0.3220 | lr 5.00e-04
+[F3] Epoch 024/200 [21.4s] | Train 0.3558 | Val 0.5974 | Dopant RMSE 0.3688 wt% | Recon 0.3226 | lr 5.00e-04
+[F3] Epoch 025/200 [21.6s] | Train 0.3534 | Val 0.5799 | Dopant RMSE 0.3595 wt% | Recon 0.3186 | lr 5.00e-04
+[F3] Epoch 026/200 [21.7s] | Train 0.3509 | Val 0.6102 | Dopant RMSE 0.3804 wt% | Recon 0.3184 | lr 5.00e-04
+[F3] Epoch 027/200 [19.3s] | Train 0.3467 | Val 0.5676 | Dopant RMSE 0.3519 wt% | Recon 0.3171 | lr 5.00e-04
+[F3] Epoch 028/200 [21.1s] | Train 0.3445 | Val 0.6496 | Dopant RMSE 0.3969 wt% | Recon 0.3323 | lr 5.00e-04
+[F3] Epoch 029/200 [19.7s] | Train 0.3414 | Val 0.6015 | Dopant RMSE 0.3771 wt% | Recon 0.3147 | lr 5.00e-04
+[F3] Epoch 030/200 [25.3s] | Train 0.3394 | Val 0.7071 | Dopant RMSE 0.4370 wt% | Recon 0.3228 | lr 5.00e-04
+[F3] Epoch 031/200 [22.5s] | Train 0.3374 | Val 0.6062 | Dopant RMSE 0.3777 wt% | Recon 0.3182 | lr 5.00e-04
+[F3] Epoch 032/200 [20.0s] | Train 0.3348 | Val 0.6351 | Dopant RMSE 0.3936 wt% | Recon 0.3227 | lr 5.00e-04
+[F3] Epoch 033/200 [24.6s] | Train 0.3281 | Val 0.5700 | Dopant RMSE 0.3589 wt% | Recon 0.3097 | lr 2.50e-04
+[F3] Epoch 034/200 [21.1s] | Train 0.3231 | Val 0.5719 | Dopant RMSE 0.3601 wt% | Recon 0.3098 | lr 2.50e-04
+[F3] Epoch 035/200 [23.1s] | Train 0.3217 | Val 0.5777 | Dopant RMSE 0.3630 wt% | Recon 0.3113 | lr 2.50e-04
+[F3] Epoch 036/200 [21.7s] | Train 0.3213 | Val 0.5808 | Dopant RMSE 0.3659 wt% | Recon 0.3105 | lr 2.50e-04
+[F3] Epoch 037/200 [22.1s] | Train 0.3207 | Val 0.5716 | Dopant RMSE 0.3609 wt% | Recon 0.3084 | lr 2.50e-04
+[F3] Epoch 038/200 [21.7s] | Train 0.3180 | Val 0.5666 | Dopant RMSE 0.3581 wt% | Recon 0.3074 | lr 1.25e-04
+[F3] Epoch 039/200 [25.9s] | Train 0.3163 | Val 0.5646 | Dopant RMSE 0.3571 wt% | Recon 0.3069 | lr 1.25e-04
+[F3] Epoch 040/200 [26.3s] | Train 0.3158 | Val 0.5654 | Dopant RMSE 0.3577 wt% | Recon 0.3068 | lr 1.25e-04
+[F3] Epoch 041/200 [25.0s] | Train 0.3154 | Val 0.5768 | Dopant RMSE 0.3655 wt% | Recon 0.3070 | lr 1.25e-04
+[F3] Epoch 042/200 [25.5s] | Train 0.3149 | Val 0.5694 | Dopant RMSE 0.3604 wt% | Recon 0.3070 | lr 1.25e-04
+[F3] Epoch 043/200 [21.3s] | Train 0.3142 | Val 0.5678 | Dopant RMSE 0.3599 wt% | Recon 0.3060 | lr 6.25e-05
+[F3] Epoch 044/200 [18.5s] | Train 0.3135 | Val 0.5665 | Dopant RMSE 0.3589 wt% | Recon 0.3061 | lr 6.25e-05
+[F3] Epoch 045/200 [19.5s] | Train 0.3133 | Val 0.5675 | Dopant RMSE 0.3598 wt% | Recon 0.3060 | lr 6.25e-05
+[F3] Epoch 046/200 [25.3s] | Train 0.3132 | Val 0.5687 | Dopant RMSE 0.3607 wt% | Recon 0.3058 | lr 6.25e-05
+[F3] Epoch 047/200 [25.7s] | Train 0.3127 | Val 0.5695 | Dopant RMSE 0.3613 wt% | Recon 0.3058 | lr 6.25e-05
+[F3] Early stop at epoch 47 (Best Dopant RMSE: 0.3519 wt%)
+[F4/7] spec_scaler scale_ = 0.61212
+=== Fold 4/7: train 105742 | val 18383 ===
+[F4] Epoch 001/200 [25.2s] | Train 4.1154 | Val 2.7247 | Dopant RMSE 0.4275 wt% | Recon 2.3502 | lr 1.00e-03
+[F4] Epoch 002/200 [24.8s] | Train 2.7687 | Val 2.6480 | Dopant RMSE 0.4628 wt% | Recon 2.1968 | lr 1.00e-03
+[F4] Epoch 003/200 [23.1s] | Train 2.6034 | Val 2.4728 | Dopant RMSE 0.4412 wt% | Recon 2.0553 | lr 1.00e-03
+[F4] Epoch 004/200 [21.4s] | Train 2.4579 | Val 2.3534 | Dopant RMSE 0.4374 wt% | Recon 1.9194 | lr 1.00e-03
+[F4] Epoch 005/200 [18.6s] | Train 2.3328 | Val 2.6036 | Dopant RMSE 0.5625 wt% | Recon 1.9466 | lr 1.00e-03
+[F4] Epoch 006/200 [24.0s] | Train 2.2206 | Val 2.1615 | Dopant RMSE 0.4363 wt% | Recon 1.7242 | lr 1.00e-03
+[F4] Epoch 007/200 [19.8s] | Train 2.1181 | Val 2.1466 | Dopant RMSE 0.4603 wt% | Recon 1.6853 | lr 1.00e-03
+[F4] Epoch 008/200 [21.5s] | Train 2.0237 | Val 2.0427 | Dopant RMSE 0.4446 wt% | Recon 1.5963 | lr 1.00e-03
+[F4] Epoch 009/200 [20.2s] | Train 1.9388 | Val 2.3740 | Dopant RMSE 0.5457 wt% | Recon 1.7529 | lr 1.00e-03
+[F4] Epoch 010/200 [19.0s] | Train 1.8631 | Val 2.0762 | Dopant RMSE 0.5221 wt% | Recon 1.4805 | lr 1.00e-03
+[F4] Epoch 011/200 [18.0s] | Train 1.7861 | Val 1.9047 | Dopant RMSE 0.4555 wt% | Recon 1.4374 | lr 1.00e-03
+[F4] Epoch 012/200 [19.6s] | Train 1.7109 | Val 1.9261 | Dopant RMSE 0.4853 wt% | Recon 1.4161 | lr 1.00e-03
+[F4] Epoch 013/200 [19.4s] | Train 1.6344 | Val 1.9171 | Dopant RMSE 0.4931 wt% | Recon 1.3957 | lr 1.00e-03
+[F4] Epoch 014/200 [18.7s] | Train 1.5644 | Val 1.8789 | Dopant RMSE 0.4941 wt% | Recon 1.3643 | lr 1.00e-03
+[F4] Epoch 015/200 [24.8s] | Train 1.5077 | Val 1.8627 | Dopant RMSE 0.5054 wt% | Recon 1.3199 | lr 1.00e-03
+[F4] Epoch 016/200 [20.9s] | Train 0.5913 | Val 0.8239 | Dopant RMSE 0.4576 wt% | Recon 0.4031 | lr 1.00e-03
+[F4] Epoch 017/200 [20.9s] | Train 0.4601 | Val 0.8751 | Dopant RMSE 0.5007 wt% | Recon 0.3722 | lr 1.00e-03
+[F4] Epoch 018/200 [23.0s] | Train 0.4320 | Val 0.8018 | Dopant RMSE 0.4686 wt% | Recon 0.3610 | lr 1.00e-03
+[F4] Epoch 019/200 [25.6s] | Train 0.4138 | Val 0.8207 | Dopant RMSE 0.4686 wt% | Recon 0.3797 | lr 1.00e-03
+[F4] Epoch 020/200 [23.4s] | Train 0.4018 | Val 0.7879 | Dopant RMSE 0.4622 wt% | Recon 0.3591 | lr 1.00e-03
+[F4] Epoch 021/200 [22.4s] | Train 0.3895 | Val 0.8380 | Dopant RMSE 0.4860 wt% | Recon 0.3633 | lr 1.00e-03
+[F4] Epoch 022/200 [22.2s] | Train 0.3669 | Val 0.7724 | Dopant RMSE 0.4587 wt% | Recon 0.3497 | lr 5.00e-04
+[F4] Epoch 023/200 [20.6s] | Train 0.3500 | Val 0.7609 | Dopant RMSE 0.4550 wt% | Recon 0.3450 | lr 5.00e-04
+[F4] Epoch 024/200 [22.8s] | Train 0.3444 | Val 0.7727 | Dopant RMSE 0.4618 wt% | Recon 0.3445 | lr 5.00e-04
+[F4] Epoch 025/200 [21.8s] | Train 0.3422 | Val 0.8184 | Dopant RMSE 0.4864 wt% | Recon 0.3440 | lr 5.00e-04
+[F4] Epoch 026/200 [20.5s] | Train 0.3393 | Val 0.8334 | Dopant RMSE 0.4773 wt% | Recon 0.3763 | lr 5.00e-04
+[F4] Epoch 027/200 [21.4s] | Train 0.3374 | Val 0.7701 | Dopant RMSE 0.4605 wt% | Recon 0.3444 | lr 5.00e-04
+[F4] Epoch 028/200 [20.0s] | Train 0.3344 | Val 0.8183 | Dopant RMSE 0.4833 wt% | Recon 0.3497 | lr 5.00e-04
+[F4] Epoch 029/200 [19.2s] | Train 0.3272 | Val 0.7584 | Dopant RMSE 0.4569 wt% | Recon 0.3392 | lr 2.50e-04
+[F4] Epoch 030/200 [19.1s] | Train 0.3221 | Val 0.7377 | Dopant RMSE 0.4457 wt% | Recon 0.3384 | lr 2.50e-04
+[F4] Epoch 031/200 [41.1s] | Train 0.3203 | Val 0.7544 | Dopant RMSE 0.4530 wt% | Recon 0.3422 | lr 2.50e-04
+[F4] Epoch 032/200 [24.2s] | Train 0.3197 | Val 0.7396 | Dopant RMSE 0.4471 wt% | Recon 0.3378 | lr 2.50e-04
+[F4] Epoch 033/200 [18.1s] | Train 0.3187 | Val 0.7366 | Dopant RMSE 0.4459 wt% | Recon 0.3371 | lr 2.50e-04
+[F4] Epoch 034/200 [23.8s] | Train 0.3179 | Val 0.7430 | Dopant RMSE 0.4493 wt% | Recon 0.3374 | lr 2.50e-04
+[F4] Epoch 035/200 [25.8s] | Train 0.3168 | Val 0.7490 | Dopant RMSE 0.4528 wt% | Recon 0.3371 | lr 2.50e-04
+[F4] Epoch 036/200 [18.5s] | Train 0.3143 | Val 0.7402 | Dopant RMSE 0.4486 wt% | Recon 0.3360 | lr 1.25e-04
+[F4] Epoch 037/200 [21.7s] | Train 0.3125 | Val 0.7271 | Dopant RMSE 0.4411 wt% | Recon 0.3360 | lr 1.25e-04
+[F4] Epoch 038/200 [23.4s] | Train 0.3118 | Val 0.7324 | Dopant RMSE 0.4444 wt% | Recon 0.3355 | lr 1.25e-04
+[F4] Epoch 039/200 [19.4s] | Train 0.3116 | Val 0.7340 | Dopant RMSE 0.4452 wt% | Recon 0.3357 | lr 1.25e-04
+[F4] Epoch 040/200 [21.8s] | Train 0.3113 | Val 0.7421 | Dopant RMSE 0.4497 wt% | Recon 0.3359 | lr 1.25e-04
+[F4] Epoch 041/200 [20.0s] | Train 0.3108 | Val 0.7389 | Dopant RMSE 0.4483 wt% | Recon 0.3350 | lr 1.25e-04
+[F4] Epoch 042/200 [23.0s] | Train 0.3105 | Val 0.7365 | Dopant RMSE 0.4469 wt% | Recon 0.3352 | lr 1.25e-04
+[F4] Epoch 043/200 [18.1s] | Train 0.3094 | Val 0.7334 | Dopant RMSE 0.4453 wt% | Recon 0.3350 | lr 6.25e-05
+[F4] Epoch 044/200 [19.6s] | Train 0.3088 | Val 0.7305 | Dopant RMSE 0.4439 wt% | Recon 0.3345 | lr 6.25e-05
+[F4] Epoch 045/200 [18.9s] | Train 0.3086 | Val 0.7341 | Dopant RMSE 0.4461 wt% | Recon 0.3343 | lr 6.25e-05
+[F4] Epoch 046/200 [23.1s] | Train 0.3084 | Val 0.7294 | Dopant RMSE 0.4434 wt% | Recon 0.3344 | lr 6.25e-05
+[F4] Epoch 047/200 [19.9s] | Train 0.3081 | Val 0.7359 | Dopant RMSE 0.4472 wt% | Recon 0.3342 | lr 6.25e-05
+[F4] Epoch 048/200 [20.9s] | Train 0.3076 | Val 0.7321 | Dopant RMSE 0.4450 wt% | Recon 0.3342 | lr 3.13e-05
+[F4] Epoch 049/200 [19.4s] | Train 0.3073 | Val 0.7303 | Dopant RMSE 0.4440 wt% | Recon 0.3342 | lr 3.13e-05
+[F4] Epoch 050/200 [22.9s] | Train 0.3072 | Val 0.7297 | Dopant RMSE 0.4437 wt% | Recon 0.3340 | lr 3.13e-05
+[F4] Epoch 051/200 [22.1s] | Train 0.3071 | Val 0.7305 | Dopant RMSE 0.4442 wt% | Recon 0.3341 | lr 3.13e-05
+[F4] Epoch 052/200 [21.8s] | Train 0.3070 | Val 0.7284 | Dopant RMSE 0.4429 wt% | Recon 0.3341 | lr 3.13e-05
+[F4] Epoch 053/200 [24.0s] | Train 0.3067 | Val 0.7295 | Dopant RMSE 0.4437 wt% | Recon 0.3339 | lr 1.56e-05
+[F4] Epoch 054/200 [21.5s] | Train 0.3066 | Val 0.7280 | Dopant RMSE 0.4429 wt% | Recon 0.3338 | lr 1.56e-05
+[F4] Epoch 055/200 [18.7s] | Train 0.3065 | Val 0.7288 | Dopant RMSE 0.4433 wt% | Recon 0.3339 | lr 1.56e-05
+[F4] Epoch 056/200 [19.0s] | Train 0.3064 | Val 0.7301 | Dopant RMSE 0.4440 wt% | Recon 0.3338 | lr 1.56e-05
+[F4] Epoch 057/200 [21.7s] | Train 0.3064 | Val 0.7298 | Dopant RMSE 0.4439 wt% | Recon 0.3338 | lr 1.56e-05
+[F4] Early stop at epoch 57 (Best Dopant RMSE: 0.4411 wt%)
+[F5/7] spec_scaler scale_ = 0.61161
+=== Fold 5/7: train 106672 | val 17453 ===
+[F5] Epoch 001/200 [21.4s] | Train 4.8691 | Val 2.7820 | Dopant RMSE 0.4652 wt% | Recon 2.3393 | lr 1.00e-03
+[F5] Epoch 002/200 [22.6s] | Train 2.7919 | Val 2.4256 | Dopant RMSE 0.3399 wt% | Recon 2.1710 | lr 1.00e-03
+[F5] Epoch 003/200 [23.2s] | Train 2.6305 | Val 2.3695 | Dopant RMSE 0.3831 wt% | Recon 2.0478 | lr 1.00e-03
+[F5] Epoch 004/200 [19.9s] | Train 2.4828 | Val 2.5091 | Dopant RMSE 0.4801 wt% | Recon 1.9945 | lr 1.00e-03
+[F5] Epoch 005/200 [25.5s] | Train 2.3566 | Val 2.0950 | Dopant RMSE 0.3675 wt% | Recon 1.7722 | lr 1.00e-03
+[F5] Epoch 006/200 [21.5s] | Train 2.2450 | Val 2.0198 | Dopant RMSE 0.3702 wt% | Recon 1.7067 | lr 1.00e-03
+[F5] Epoch 007/200 [18.7s] | Train 2.1475 | Val 2.2992 | Dopant RMSE 0.5568 wt% | Recon 1.6442 | lr 1.00e-03
+[F5] Epoch 008/200 [24.3s] | Train 2.0559 | Val 1.8627 | Dopant RMSE 0.3704 wt% | Recon 1.5199 | lr 1.00e-03
+[F5] Epoch 009/200 [25.3s] | Train 1.9776 | Val 2.1723 | Dopant RMSE 0.4506 wt% | Recon 1.7308 | lr 1.00e-03
+[F5] Epoch 010/200 [22.9s] | Train 1.9015 | Val 2.0116 | Dopant RMSE 0.4957 wt% | Recon 1.4854 | lr 1.00e-03
+[F5] Epoch 011/200 [22.1s] | Train 1.8356 | Val 1.7560 | Dopant RMSE 0.3927 wt% | Recon 1.4104 | lr 1.00e-03
+[F5] Epoch 012/200 [21.4s] | Train 1.7743 | Val 1.8184 | Dopant RMSE 0.4419 wt% | Recon 1.4035 | lr 1.00e-03
+[F5] Epoch 013/200 [21.9s] | Train 1.7035 | Val 2.5375 | Dopant RMSE 0.6186 wt% | Recon 1.7501 | lr 1.00e-03
+[F5] Epoch 014/200 [25.8s] | Train 1.6333 | Val 2.0302 | Dopant RMSE 0.5738 wt% | Recon 1.3547 | lr 1.00e-03
+[F5] Epoch 015/200 [23.0s] | Train 1.5712 | Val 2.0312 | Dopant RMSE 0.5589 wt% | Recon 1.3960 | lr 1.00e-03
+[F5] Epoch 016/200 [19.9s] | Train 0.6564 | Val 0.7976 | Dopant RMSE 0.3622 wt% | Recon 0.5317 | lr 1.00e-03
+[F5] Epoch 017/200 [21.6s] | Train 0.5117 | Val 1.2528 | Dopant RMSE 0.5748 wt% | Recon 0.5896 | lr 1.00e-03
+[F5] Epoch 018/200 [26.2s] | Train 0.4757 | Val 0.7296 | Dopant RMSE 0.4228 wt% | Recon 0.3683 | lr 1.00e-03
+[F5] Epoch 019/200 [25.4s] | Train 0.4539 | Val 0.7635 | Dopant RMSE 0.4408 wt% | Recon 0.3716 | lr 1.00e-03
+[F5] Epoch 020/200 [22.9s] | Train 0.4331 | Val 0.7070 | Dopant RMSE 0.4145 wt% | Recon 0.3603 | lr 1.00e-03
+[F5] Epoch 021/200 [21.9s] | Train 0.4213 | Val 0.5793 | Dopant RMSE 0.3892 wt% | Recon 0.2737 | lr 1.00e-03
+[F5] Epoch 022/200 [23.0s] | Train 0.3937 | Val 0.5551 | Dopant RMSE 0.3756 wt% | Recon 0.2702 | lr 5.00e-04
+[F5] Epoch 023/200 [20.4s] | Train 0.3754 | Val 0.5874 | Dopant RMSE 0.3940 wt% | Recon 0.2741 | lr 5.00e-04
+[F5] Epoch 024/200 [20.3s] | Train 0.3688 | Val 0.6763 | Dopant RMSE 0.4447 wt% | Recon 0.2780 | lr 5.00e-04
+[F5] Epoch 025/200 [21.5s] | Train 0.3646 | Val 0.5419 | Dopant RMSE 0.3694 wt% | Recon 0.2660 | lr 5.00e-04
+[F5] Epoch 026/200 [23.4s] | Train 0.3615 | Val 0.5248 | Dopant RMSE 0.3604 wt% | Recon 0.2621 | lr 5.00e-04
+[F5] Epoch 027/200 [23.8s] | Train 0.3578 | Val 0.8130 | Dopant RMSE 0.4695 wt% | Recon 0.3704 | lr 5.00e-04
+[F5] Epoch 028/200 [24.8s] | Train 0.3550 | Val 0.5521 | Dopant RMSE 0.3785 wt% | Recon 0.2629 | lr 5.00e-04
+[F5] Epoch 029/200 [21.3s] | Train 0.3517 | Val 0.5717 | Dopant RMSE 0.3919 wt% | Recon 0.2619 | lr 5.00e-04
+[F5] Epoch 030/200 [25.3s] | Train 0.3493 | Val 0.5456 | Dopant RMSE 0.3764 wt% | Recon 0.2594 | lr 5.00e-04
+[F5] Epoch 031/200 [22.7s] | Train 0.3477 | Val 0.5425 | Dopant RMSE 0.3739 wt% | Recon 0.2603 | lr 5.00e-04
+[F5] Epoch 032/200 [22.9s] | Train 0.3401 | Val 0.5409 | Dopant RMSE 0.3731 wt% | Recon 0.2600 | lr 2.50e-04
+[F5] Epoch 033/200 [22.5s] | Train 0.3342 | Val 0.5495 | Dopant RMSE 0.3804 wt% | Recon 0.2575 | lr 2.50e-04
+[F5] Epoch 034/200 [18.4s] | Train 0.3327 | Val 0.5338 | Dopant RMSE 0.3708 wt% | Recon 0.2563 | lr 2.50e-04
+[F5] Epoch 035/200 [22.0s] | Train 0.3321 | Val 0.5422 | Dopant RMSE 0.3760 wt% | Recon 0.2566 | lr 2.50e-04
+[F5] Epoch 036/200 [19.9s] | Train 0.3321 | Val 0.5697 | Dopant RMSE 0.3928 wt% | Recon 0.2587 | lr 2.50e-04
+[F5] Epoch 037/200 [22.1s] | Train 0.3289 | Val 0.5503 | Dopant RMSE 0.3813 wt% | Recon 0.2571 | lr 1.25e-04
+[F5] Epoch 038/200 [24.4s] | Train 0.3270 | Val 0.5499 | Dopant RMSE 0.3822 wt% | Recon 0.2550 | lr 1.25e-04
+[F5] Epoch 039/200 [24.2s] | Train 0.3262 | Val 0.5501 | Dopant RMSE 0.3825 wt% | Recon 0.2550 | lr 1.25e-04
+[F5] Epoch 040/200 [20.3s] | Train 0.3256 | Val 0.5454 | Dopant RMSE 0.3798 wt% | Recon 0.2543 | lr 1.25e-04
+[F5] Epoch 041/200 [20.6s] | Train 0.3252 | Val 0.5433 | Dopant RMSE 0.3785 wt% | Recon 0.2541 | lr 1.25e-04
+[F5] Epoch 042/200 [20.1s] | Train 0.3240 | Val 0.5495 | Dopant RMSE 0.3830 wt% | Recon 0.2537 | lr 6.25e-05
+[F5] Epoch 043/200 [23.0s] | Train 0.3233 | Val 0.5502 | Dopant RMSE 0.3835 wt% | Recon 0.2535 | lr 6.25e-05
+[F5] Epoch 044/200 [23.7s] | Train 0.3232 | Val 0.5486 | Dopant RMSE 0.3825 wt% | Recon 0.2535 | lr 6.25e-05
+[F5] Epoch 045/200 [23.8s] | Train 0.3230 | Val 0.5472 | Dopant RMSE 0.3816 wt% | Recon 0.2533 | lr 6.25e-05
+[F5] Epoch 046/200 [21.2s] | Train 0.3226 | Val 0.5508 | Dopant RMSE 0.3841 wt% | Recon 0.2532 | lr 6.25e-05
+[F5] Early stop at epoch 46 (Best Dopant RMSE: 0.3604 wt%)
+[F6/7] spec_scaler scale_ = 0.61388
+=== Fold 6/7: train 106689 | val 17436 ===
+[F6] Epoch 001/200 [20.1s] | Train 4.5961 | Val 2.8515 | Dopant RMSE 0.4937 wt% | Recon 2.3467 | lr 1.00e-03
+[F6] Epoch 002/200 [19.4s] | Train 2.7567 | Val 2.5422 | Dopant RMSE 0.3908 wt% | Recon 2.2155 | lr 1.00e-03
+[F6] Epoch 003/200 [23.0s] | Train 2.5940 | Val 2.5421 | Dopant RMSE 0.4573 wt% | Recon 2.1101 | lr 1.00e-03
+[F6] Epoch 004/200 [24.8s] | Train 2.4517 | Val 2.3800 | Dopant RMSE 0.4269 wt% | Recon 1.9876 | lr 1.00e-03
+[F6] Epoch 005/200 [22.6s] | Train 2.3212 | Val 2.4541 | Dopant RMSE 0.5102 wt% | Recon 1.9011 | lr 1.00e-03
+[F6] Epoch 006/200 [24.0s] | Train 2.2105 | Val 2.5702 | Dopant RMSE 0.5033 wt% | Recon 2.0304 | lr 1.00e-03
+[F6] Epoch 007/200 [22.9s] | Train 2.1100 | Val 2.0679 | Dopant RMSE 0.3898 wt% | Recon 1.7260 | lr 1.00e-03
+[F6] Epoch 008/200 [19.8s] | Train 2.0191 | Val 2.0906 | Dopant RMSE 0.4374 wt% | Recon 1.6556 | lr 1.00e-03
+[F6] Epoch 009/200 [24.4s] | Train 1.9337 | Val 1.9881 | Dopant RMSE 0.4082 wt% | Recon 1.6129 | lr 1.00e-03
+[F6] Epoch 010/200 [20.9s] | Train 1.8551 | Val 2.0347 | Dopant RMSE 0.4648 wt% | Recon 1.5527 | lr 1.00e-03
+[F6] Epoch 011/200 [25.3s] | Train 1.7789 | Val 2.6164 | Dopant RMSE 0.6655 wt% | Recon 1.7043 | lr 1.00e-03
+[F6] Epoch 012/200 [19.8s] | Train 1.6983 | Val 1.9059 | Dopant RMSE 0.4302 wt% | Recon 1.5015 | lr 1.00e-03
+[F6] Epoch 013/200 [19.2s] | Train 1.6205 | Val 1.8789 | Dopant RMSE 0.4353 wt% | Recon 1.4644 | lr 1.00e-03
+[F6] Epoch 014/200 [19.6s] | Train 1.5509 | Val 1.8833 | Dopant RMSE 0.4522 wt% | Recon 1.4428 | lr 1.00e-03
+[F6] Epoch 015/200 [22.3s] | Train 1.4898 | Val 1.7781 | Dopant RMSE 0.4028 wt% | Recon 1.4259 | lr 1.00e-03
+[F6] Epoch 016/200 [21.5s] | Train 0.5970 | Val 0.8774 | Dopant RMSE 0.4491 wt% | Recon 0.4720 | lr 1.00e-03
+[F6] Epoch 017/200 [23.5s] | Train 0.4641 | Val 1.0108 | Dopant RMSE 0.5308 wt% | Recon 0.4465 | lr 1.00e-03
+[F6] Epoch 018/200 [21.9s] | Train 0.4337 | Val 0.9027 | Dopant RMSE 0.4494 wt% | Recon 0.4968 | lr 1.00e-03
+[F6] Epoch 019/200 [21.8s] | Train 0.4118 | Val 0.8233 | Dopant RMSE 0.4347 wt% | Recon 0.4429 | lr 1.00e-03
+[F6] Epoch 020/200 [24.1s] | Train 0.3994 | Val 1.0896 | Dopant RMSE 0.5239 wt% | Recon 0.5387 | lr 1.00e-03
+[F6] Epoch 021/200 [23.9s] | Train 0.3856 | Val 0.8917 | Dopant RMSE 0.4792 wt% | Recon 0.4305 | lr 1.00e-03
+[F6] Epoch 022/200 [23.4s] | Train 0.3759 | Val 0.7770 | Dopant RMSE 0.4183 wt% | Recon 0.4246 | lr 1.00e-03
+[F6] Epoch 023/200 [22.1s] | Train 0.3681 | Val 0.7499 | Dopant RMSE 0.4140 wt% | Recon 0.4048 | lr 1.00e-03
+[F6] Epoch 024/200 [23.4s] | Train 0.3626 | Val 0.6859 | Dopant RMSE 0.3729 wt% | Recon 0.4050 | lr 1.00e-03
+[F6] Epoch 025/200 [20.1s] | Train 0.3566 | Val 0.8037 | Dopant RMSE 0.4373 wt% | Recon 0.4190 | lr 1.00e-03
+[F6] Epoch 026/200 [19.7s] | Train 0.3493 | Val 0.8396 | Dopant RMSE 0.4631 wt% | Recon 0.4090 | lr 1.00e-03
+[F6] Epoch 027/200 [25.2s] | Train 0.3497 | Val 0.7449 | Dopant RMSE 0.4078 wt% | Recon 0.4099 | lr 1.00e-03
+[F6] Epoch 028/200 [21.2s] | Train 0.3438 | Val 0.7980 | Dopant RMSE 0.4457 wt% | Recon 0.3988 | lr 1.00e-03
+[F6] Epoch 029/200 [21.5s] | Train 0.3419 | Val 0.7704 | Dopant RMSE 0.4142 wt% | Recon 0.4250 | lr 1.00e-03
+[F6] Epoch 030/200 [19.1s] | Train 0.3242 | Val 0.6981 | Dopant RMSE 0.3905 wt% | Recon 0.3905 | lr 5.00e-04
+[F6] Epoch 031/200 [24.4s] | Train 0.3134 | Val 0.8143 | Dopant RMSE 0.4516 wt% | Recon 0.4045 | lr 5.00e-04
+[F6] Epoch 032/200 [24.9s] | Train 0.3106 | Val 0.7107 | Dopant RMSE 0.4000 wt% | Recon 0.3884 | lr 5.00e-04
+[F6] Epoch 033/200 [23.9s] | Train 0.3104 | Val 0.7943 | Dopant RMSE 0.4478 wt% | Recon 0.3912 | lr 5.00e-04
+[F6] Epoch 034/200 [23.4s] | Train 0.3104 | Val 0.7048 | Dopant RMSE 0.3956 wt% | Recon 0.3892 | lr 5.00e-04
+[F6] Epoch 035/200 [26.1s] | Train 0.3052 | Val 0.6952 | Dopant RMSE 0.3917 wt% | Recon 0.3859 | lr 2.50e-04
+[F6] Epoch 036/200 [21.9s] | Train 0.3013 | Val 0.6950 | Dopant RMSE 0.3918 wt% | Recon 0.3855 | lr 2.50e-04
+[F6] Epoch 037/200 [22.5s] | Train 0.3000 | Val 0.6936 | Dopant RMSE 0.3911 wt% | Recon 0.3852 | lr 2.50e-04
+[F6] Epoch 038/200 [23.0s] | Train 0.2998 | Val 0.6880 | Dopant RMSE 0.3877 wt% | Recon 0.3849 | lr 2.50e-04
+[F6] Epoch 039/200 [18.4s] | Train 0.2993 | Val 0.6815 | Dopant RMSE 0.3832 wt% | Recon 0.3851 | lr 2.50e-04
+[F6] Epoch 040/200 [21.4s] | Train 0.2974 | Val 0.6906 | Dopant RMSE 0.3902 wt% | Recon 0.3837 | lr 1.25e-04
+[F6] Epoch 041/200 [23.1s] | Train 0.2960 | Val 0.6821 | Dopant RMSE 0.3847 wt% | Recon 0.3835 | lr 1.25e-04
+[F6] Epoch 042/200 [19.9s] | Train 0.2955 | Val 0.6805 | Dopant RMSE 0.3838 wt% | Recon 0.3833 | lr 1.25e-04
+[F6] Epoch 043/200 [24.4s] | Train 0.2953 | Val 0.6834 | Dopant RMSE 0.3857 wt% | Recon 0.3832 | lr 1.25e-04
+[F6] Epoch 044/200 [24.4s] | Train 0.2949 | Val 0.6839 | Dopant RMSE 0.3861 wt% | Recon 0.3830 | lr 1.25e-04
+[F6] Early stop at epoch 44 (Best Dopant RMSE: 0.3729 wt%)
+[F7/7] spec_scaler scale_ = 0.61363
+=== Fold 7/7: train 106443 | val 17682 ===
+[F7] Epoch 001/200 [19.5s] | Train 4.1503 | Val 3.7629 | Dopant RMSE 0.8499 wt% | Recon 2.3150 | lr 1.00e-03
+[F7] Epoch 002/200 [20.2s] | Train 2.6842 | Val 3.1105 | Dopant RMSE 0.6815 wt% | Recon 2.1663 | lr 1.00e-03
+[F7] Epoch 003/200 [18.7s] | Train 2.5226 | Val 2.9061 | Dopant RMSE 0.6662 wt% | Recon 1.9796 | lr 1.00e-03
+[F7] Epoch 004/200 [18.0s] | Train 2.3776 | Val 2.8035 | Dopant RMSE 0.6733 wt% | Recon 1.8607 | lr 1.00e-03
+[F7] Epoch 005/200 [18.7s] | Train 2.2563 | Val 2.6766 | Dopant RMSE 0.6686 wt% | Recon 1.7317 | lr 1.00e-03
+[F7] Epoch 006/200 [21.9s] | Train 2.1448 | Val 2.5935 | Dopant RMSE 0.6612 wt% | Recon 1.6744 | lr 1.00e-03
+[F7] Epoch 007/200 [24.4s] | Train 2.0536 | Val 2.7050 | Dopant RMSE 0.7000 wt% | Recon 1.6963 | lr 1.00e-03
+[F7] Epoch 008/200 [25.4s] | Train 1.9719 | Val 2.5685 | Dopant RMSE 0.7073 wt% | Recon 1.5235 | lr 1.00e-03
+[F7] Epoch 009/200 [24.7s] | Train 1.8954 | Val 3.0645 | Dopant RMSE 0.8084 wt% | Recon 1.7330 | lr 1.00e-03
+[F7] Epoch 010/200 [23.9s] | Train 1.8275 | Val 2.2644 | Dopant RMSE 0.6449 wt% | Recon 1.3788 | lr 1.00e-03
+[F7] Epoch 011/200 [21.7s] | Train 1.7646 | Val 2.3534 | Dopant RMSE 0.6881 wt% | Recon 1.3648 | lr 1.00e-03
+[F7] Epoch 012/200 [19.3s] | Train 1.7052 | Val 2.1860 | Dopant RMSE 0.6475 wt% | Recon 1.3025 | lr 1.00e-03
+[F7] Epoch 013/200 [25.1s] | Train 1.6436 | Val 2.2387 | Dopant RMSE 0.6810 wt% | Recon 1.2753 | lr 1.00e-03
+[F7] Epoch 014/200 [21.6s] | Train 1.5819 | Val 2.0693 | Dopant RMSE 0.6276 wt% | Recon 1.2475 | lr 1.00e-03
+[F7] Epoch 015/200 [23.6s] | Train 1.5234 | Val 2.6561 | Dopant RMSE 0.8200 wt% | Recon 1.2998 | lr 1.00e-03
+[F7] Epoch 016/200 [22.1s] | Train 0.6061 | Val 1.2234 | Dopant RMSE 0.6546 wt% | Recon 0.3664 | lr 1.00e-03
+[F7] Epoch 017/200 [21.1s] | Train 0.4734 | Val 1.1789 | Dopant RMSE 0.6552 wt% | Recon 0.3207 | lr 1.00e-03
+[F7] Epoch 018/200 [20.0s] | Train 0.4413 | Val 1.1374 | Dopant RMSE 0.6427 wt% | Recon 0.3116 | lr 1.00e-03
+[F7] Epoch 019/200 [22.2s] | Train 0.4202 | Val 1.5522 | Dopant RMSE 0.7563 wt% | Recon 0.4103 | lr 1.00e-03
+[F7] Epoch 020/200 [19.8s] | Train 0.4033 | Val 1.4041 | Dopant RMSE 0.6624 wt% | Recon 0.5266 | lr 1.00e-03
+[F7] Epoch 021/200 [24.0s] | Train 0.3928 | Val 1.1186 | Dopant RMSE 0.6434 wt% | Recon 0.2915 | lr 1.00e-03
+[F7] Epoch 022/200 [19.7s] | Train 0.3832 | Val 1.1532 | Dopant RMSE 0.6560 wt% | Recon 0.2934 | lr 1.00e-03
+[F7] Epoch 023/200 [18.8s] | Train 0.3761 | Val 1.4441 | Dopant RMSE 0.7311 wt% | Recon 0.3773 | lr 1.00e-03
+[F7] Epoch 024/200 [21.5s] | Train 0.3567 | Val 1.1003 | Dopant RMSE 0.6410 wt% | Recon 0.2793 | lr 5.00e-04
+[F7] Epoch 025/200 [22.0s] | Train 0.3469 | Val 1.0917 | Dopant RMSE 0.6378 wt% | Recon 0.2789 | lr 5.00e-04
+[F7] Epoch 026/200 [19.5s] | Train 0.3439 | Val 1.1354 | Dopant RMSE 0.6544 wt% | Recon 0.2798 | lr 5.00e-04
+[F7] Epoch 027/200 [19.8s] | Train 0.3418 | Val 1.1258 | Dopant RMSE 0.6489 wt% | Recon 0.2846 | lr 5.00e-04
+[F7] Epoch 028/200 [18.6s] | Train 0.3380 | Val 1.1258 | Dopant RMSE 0.6502 wt% | Recon 0.2813 | lr 5.00e-04
+[F7] Epoch 029/200 [19.0s] | Train 0.3367 | Val 1.1008 | Dopant RMSE 0.6420 wt% | Recon 0.2775 | lr 5.00e-04
+[F7] Epoch 030/200 [16.8s] | Train 0.3353 | Val 1.1289 | Dopant RMSE 0.6517 wt% | Recon 0.2806 | lr 5.00e-04
+[F7] Epoch 031/200 [16.9s] | Train 0.3289 | Val 1.0951 | Dopant RMSE 0.6418 wt% | Recon 0.2721 | lr 2.50e-04
+[F7] Epoch 032/200 [18.4s] | Train 0.3259 | Val 1.1028 | Dopant RMSE 0.6450 wt% | Recon 0.2716 | lr 2.50e-04
+[F7] Epoch 033/200 [20.4s] | Train 0.3250 | Val 1.1031 | Dopant RMSE 0.6451 wt% | Recon 0.2716 | lr 2.50e-04
+[F7] Epoch 034/200 [23.3s] | Train 0.3243 | Val 1.0936 | Dopant RMSE 0.6407 wt% | Recon 0.2732 | lr 2.50e-04
+[F7] Epoch 035/200 [20.2s] | Train 0.3235 | Val 1.0928 | Dopant RMSE 0.6414 wt% | Recon 0.2708 | lr 2.50e-04
+[F7] Epoch 036/200 [21.1s] | Train 0.3211 | Val 1.1023 | Dopant RMSE 0.6455 wt% | Recon 0.2698 | lr 1.25e-04
+[F7] Epoch 037/200 [21.4s] | Train 0.3200 | Val 1.0937 | Dopant RMSE 0.6423 wt% | Recon 0.2696 | lr 1.25e-04
+[F7] Epoch 038/200 [22.4s] | Train 0.3195 | Val 1.1061 | Dopant RMSE 0.6472 wt% | Recon 0.2693 | lr 1.25e-04
+[F7] Epoch 039/200 [19.9s] | Train 0.3192 | Val 1.1019 | Dopant RMSE 0.6454 wt% | Recon 0.2698 | lr 1.25e-04
+[F7] Epoch 040/200 [20.4s] | Train 0.3189 | Val 1.0998 | Dopant RMSE 0.6448 wt% | Recon 0.2691 | lr 1.25e-04
+[F7] Epoch 041/200 [23.5s] | Train 0.3178 | Val 1.0967 | Dopant RMSE 0.6438 wt% | Recon 0.2686 | lr 6.25e-05
+[F7] Epoch 042/200 [26.5s] | Train 0.3174 | Val 1.1010 | Dopant RMSE 0.6455 wt% | Recon 0.2685 | lr 6.25e-05
+[F7] Epoch 043/200 [20.1s] | Train 0.3170 | Val 1.0982 | Dopant RMSE 0.6445 wt% | Recon 0.2684 | lr 6.25e-05
+[F7] Epoch 044/200 [18.3s] | Train 0.3169 | Val 1.0981 | Dopant RMSE 0.6445 wt% | Recon 0.2682 | lr 6.25e-05
+[F7] Epoch 045/200 [18.5s] | Train 0.3167 | Val 1.1025 | Dopant RMSE 0.6462 wt% | Recon 0.2683 | lr 6.25e-05
+[F7] Early stop at epoch 45 (Best Dopant RMSE: 0.6378 wt%)
+
+✅ P3VAE Encoder OOF Summary | Mean Dopant RMSE: 0.4569 wt% | Mean R^2: 0.4914
+
+===============================================================================================
+ model: P3VAE Encoder
+ P3VAE Encoder OOF Benchmarks [Exp Only]
+===============================================================================================
+Element  | Strategy           | R^2      | MAE (wt%)  | RMSE (wt%) | Max True  
+-----------------------------------------------------------------------------------------------
+Ce       | Predict Zero       |   -0.776 |     0.9871 |     1.4931 |      2.842
+Ce       | Predict Mean       |   -0.000 |     1.0185 |     1.1203 |      2.842
+Ce       | p3VAE Model        |    0.992 |     0.0412 |     0.1026 |      2.842
+-----------------------------------------------------------------------------------------------
+Gd       | Predict Zero       |   -0.188 |     0.3554 |     0.8940 |      2.937
+Gd       | Predict Mean       |   -0.000 |     0.5860 |     0.8204 |      2.937
+Gd       | p3VAE Model        |    0.485 |     0.2338 |     0.5887 |      2.937
+-----------------------------------------------------------------------------------------------
+Sm       | Predict Zero       |   -0.010 |     0.0544 |     0.5525 |      5.857
+Sm       | Predict Mean       |   -0.000 |     0.1076 |     0.5498 |      5.857
+Sm       | p3VAE Model        |   -0.036 |     0.0646 |     0.5597 |      5.857
+-----------------------------------------------------------------------------------------------
+U        | Predict Zero       |   -0.294 |     0.4538 |     0.9520 |      6.040
+U        | Predict Mean       |   -0.000 |     0.5870 |     0.8368 |      6.040
+U        | p3VAE Model        |    0.525 |     0.2141 |     0.5768 |      6.040
+-----------------------------------------------------------------------------------------------
+=== Top 5 Worst Performing Composition Groups (wt%) ===
+Group 118  | Shots: 1023 | Log-MSE: 1.1724 | True: [0.    0.    5.857 0.   ] | Pred Mean: [0.007 0.727 0.003 1.178]
+Group 91   | Shots: 1    | Log-MSE: 0.7280 | True: [0.    0.    5.268 0.   ] | Pred Mean: [0.135 0.003 0.143 0.006]
+Group 1295 | Shots: 1    | Log-MSE: 0.4832 | True: [0. 0. 0. 0.] | Pred Mean: [0.112 0.038 2.998 0.006]
+Group 1097 | Shots: 1024 | Log-MSE: 0.3740 | True: [0.    1.769 0.    6.04 ] | Pred Mean: [0.005 1.233 0.067 1.422]
+Group 1297 | Shots: 1    | Log-MSE: 0.3688 | True: [0. 0. 0. 0.] | Pred Mean: [0.011 0.018 2.368 0.008]
+Saved Parity Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp/701ab/p3vae_oof_parity_20261120_20261120_162114.png
+
+=========================================================================================================
+ P3VAE Decoder OOF Spectral Reconstruction Benchmarks [Exp Only]
+ Note: Full Decoder uses spectrum-encoded matrix residual (autoencoder upper bound);
+       True-Conc Physics uses 7 modeled elements + spectrum-inferred broadening.
+=========================================================================================================
+Decoder Pathway                                      | Spectral RMSE   | Overall R^2 
+---------------------------------------------------------------------------------------------------------
+Mean-Spectrum Baseline                               |         0.00679 |       0.4957
+Physics-Only Decoder (Pred Conc -> NIST)             |         0.00791 |       0.3158
+Physics Decoder (True 7-Elem Conc + Pred Gamma)      |         0.00791 |       0.3165
+Full P3VAE Decoder (Physics + Matrix Residual)       |         0.00343 |       0.8715
+=========================================================================================================
+Saved Spectral Overlay Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701ab/p3vae_oof_spectra_full_20261120_20261120_162114.png
+Saved Spectral Overlay Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701ab/p3vae_oof_spectra_physics_20261120_20261120_162114.png
+Saved Physics vs. Residual Breakdown Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701ab/p3vae_oof_physics_vs_residual_20261120_20261120_162114.png
+Cached compact P3VAE encoder + decoder results to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261120/exp/701ab/p3vae_predictions_20261120.npz
+P3VAE Pipeline completed in 124.53 minutes.

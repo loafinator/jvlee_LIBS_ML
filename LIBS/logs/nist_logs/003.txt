@@ -1,0 +1,30 @@
+new_NIST_data.py loading ...
+Loaded 124125 non-lockbox experimental shots for calibration (targets=['Li', 'K', 'Cl', 'Ce', 'Gd', 'Sm', 'U']).
+Extracting single-element basis spectra from NIST CSV library...
+Calibrating NIST basis sensitivities and R(lambda) to non-lockbox experimental data...
+`ftol` termination condition is satisfied.
+Function evaluations 60, initial cost 1.0737e+03, final cost 6.3359e+02, first-order optimality 3.67e-01.
+
+Calibrated per-element sensitivity scalars:
+  [Li]: 190.3358
+  [ K]: 19.5160
+  [Cl]: 0.1896
+  [Ce]: 37.5075
+  [Gd]: 358.6381
+  [Sm]: 1655.6095
+  [ U]: 22026.2026
+Saved calibrated compositions manifest to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/NIST/NIST_combined/calibrated_7species_compositions_wt_pct.csv
+  Processed and saved chunk 0 to 20000 / 200000
+  Processed and saved chunk 20000 to 40000 / 200000
+  Processed and saved chunk 40000 to 60000 / 200000
+  Processed and saved chunk 60000 to 80000 / 200000
+  Processed and saved chunk 80000 to 100000 / 200000
+  Processed and saved chunk 100000 to 120000 / 200000
+  Processed and saved chunk 120000 to 140000 / 200000
+  Processed and saved chunk 140000 to 160000 / 200000
+  Processed and saved chunk 160000 to 180000 / 200000
+  Processed and saved chunk 180000 to 200000 / 200000
+✅ Saved calibrated synthetic dataset to /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/NIST/NIST_combined/calibrated_7species_synthetic_200k.h5
+Loaded Experimental: X=(147985, 10000), y=(147985, 7), targets=['Li', 'K', 'Cl', 'Ce', 'Gd', 'Sm', 'U']
+✅ Successfully exported merged dataset to /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261120.h5
+   Final Shapes: X=(347985, 10000), y=(347985, 7)

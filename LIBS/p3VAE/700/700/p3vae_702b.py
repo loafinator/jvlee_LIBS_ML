@@ -1,19 +1,7 @@
 from __future__ import annotations
 
 """
-jvlee_LIBS_ML > LIBS > p3VAE > 700 > p3vae_701a.py
-Combines p3vae_615's 1D-CNN + split physical/matrix head architecture and free-bits KL loss
-with p3vae_700's memory-safe, benchmark-aligned pipeline for processed-data_20261110b:
-- Uses blake2b-fingerprinted 7-fold splits shared across PLS, 1D-CNN, Rev-PLS, and Rev-MLP
-- Evaluates both Encoder (Spectra -> Conc) and Decoders (Latent / Conc -> Spectra)
-- Accumulates chunked float64 SSE/SST and caches only representative plotting rows (<15 MB .npz)
-
-Fix the drop from making physics decoder purely empirical:
-- Restor/boost supervised concentration loss weight --> 701a
-- Gate residual scale for first 15 epochs --> 701b
-- Heavily penalize z_mat by increasing beta_KL --> 701c
-- Add weight decay on head_phys of single shot blanks --> 701d
-- Add dropout on head_phys of single shot blanks --> 701e
+jvlee_LIBS_ML > LIBS > p3VAE > 700 > 700 > p3vae_702b.py
 """
 
 import os
@@ -39,7 +27,7 @@ from datetime import datetime
 from typing import Any, cast
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from setup import add_project_root_to_path
 add_project_root_to_path(parent_generation=1)
 
@@ -53,11 +41,11 @@ from utils import (
 # =============================================================================
 # Global Configuration & File Paths
 # =============================================================================
-H5_FILE = "/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261110b.h5"
-SPLIT_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261110b")
-OUTPUT_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261110b")
+H5_FILE = "/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261120.h5"
+SPLIT_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261120")
+OUTPUT_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261120")
 MASTER_TABLE_PATH = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/master_line_table.csv").resolve()
-TRAINED_MODEL_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/p3VAE/trained_models/processed-data_20261110b")
+TRAINED_MODEL_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/p3VAE/trained_models/processed-data_20261120")
 LOG_DIR = Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/logs/p3vae_logs")
 
 NUM_FOLDS = 7
@@ -222,6 +210,7 @@ class PhysicsInformedVAE(nn.Module):
 
         phys_dim = self.n_elements + self.n_broadening
         self.fc_mean_phys = nn.Linear(256, phys_dim)
+        self.fc_logvar_phys = nn.Linear(256, phys_dim)
 
         self.fc_mean_matrix = nn.Linear(64, self.matrix_latent_dim)
         self.fc_logvar_matrix = nn.Linear(64, self.matrix_latent_dim)
@@ -249,6 +238,8 @@ class PhysicsInformedVAE(nn.Module):
         self.residual_scale = nn.Parameter(torch.tensor([0.05]))
         self.register_buffer("res_gate", torch.tensor(0.0))
 
+        nn.init.constant_(self.fc_logvar_phys.weight, 0.0)
+        nn.init.constant_(self.fc_logvar_phys.bias, 0.0)
         nn.init.constant_(self.fc_logvar_matrix.weight, 0.0)
         nn.init.constant_(self.fc_logvar_matrix.bias, 0.0)
         nn.init.constant_(self.matrix_decoder[2].bias, -5.0)
@@ -260,9 +251,9 @@ class PhysicsInformedVAE(nn.Module):
             return mu + eps * std
         return mu
 
-    def _extract_physical_params(self, mu_p: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        concs_raw = mu_p[:, :self.n_elements]
-        gamma_raw = mu_p[:, self.n_elements:]
+    def _extract_physical_params(self, z_phys: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        concs_raw = z_phys[:, :self.n_elements]
+        gamma_raw = z_phys[:, self.n_elements:]
 
         concentrations = torch.clamp(F.softplus(concs_raw), min=1e-5, max=1.0)
         broadening = torch.clamp(F.softplus(gamma_raw), min=1e-3, max=10.0)
@@ -283,8 +274,10 @@ class PhysicsInformedVAE(nn.Module):
 
         # 3. Physical Parameters
         mu_p = torch.clamp(self.fc_mean_phys(h_phys), min=-10.0, max=10.0)
+        logvar_p = torch.clamp(self.fc_logvar_phys(h_phys), min=-6.0, max=6.0)
+        z_phys = self.reparameterize(mu_p, logvar_p)
 
-        concentrations, broadening = self._extract_physical_params(mu_p)
+        concentrations, broadening = self._extract_physical_params(z_phys)
 
         # 4. Matrix Continuum Parameters
         mu_m = self.fc_mean_matrix(h_matrix)
@@ -303,6 +296,7 @@ class PhysicsInformedVAE(nn.Module):
             'concentrations': concentrations,
             'broadening': broadening,
             'mu_p': mu_p,
+            'logvar_p': logvar_p,
             'mu_m': mu_m,
             'logvar_m': logvar_m,
         }
@@ -366,8 +360,9 @@ class PhysicsVAELoss(nn.Module):
         sup_loss = element_errors.mean()
 
         # 3. Free-Bits KL Divergence
+        kl_phys = self._kl_divergence(model_outputs["mu_p"], model_outputs["logvar_p"])
         kl_matrix = self._kl_divergence(model_outputs["mu_m"], model_outputs["logvar_m"])
-        kl_loss = kl_matrix
+        kl_loss = kl_phys + kl_matrix
 
         total_loss = (
             (self.alpha_recon * recon_loss)
@@ -1140,7 +1135,6 @@ def train_one_fold(
                 f"Recon {va_recon:.4f} | lr {optimizer.param_groups[0]['lr']:.2e}",
         )
 
-        # Schedule LR and checkpoint on Dopant MSE to align with reported OOF dopant metric
         
         if va_dop_mse < best_dop_mse:
             best_dop_mse, best_epoch = va_dop_mse, epoch
@@ -1261,7 +1255,7 @@ def main(
     master_table_path: Path | str = MASTER_TABLE_PATH,
     include_synthetic: bool = False,
     seeds: list[int] = SEEDS,
-    dataset_tag: str = '20261110b',
+    dataset_tag: str = '20261120',
     target_names: list[str] | None = None,
     include_lbx: bool = True,
     sample_nums: list[int] | None = None,
@@ -1287,7 +1281,7 @@ def main(
     decoder_dir.mkdir(parents=True, exist_ok=True)
     master_table_path = Path(master_table_path).resolve()
 
-    log_path = LOG_DIR / f"p3vae701b_{dataset_tag}_{mode_tag}_{TIMESTAMP}.txt"
+    log_path = LOG_DIR / f"p3vae702b_{dataset_tag}_{mode_tag}_{TIMESTAMP}.txt"
     logger = get_worker_logger(log_path.stem)
 
     # 1. Load Data (Optional subsample for fast smoke testing without overwriting split cache)
@@ -1411,7 +1405,7 @@ def main(
 
     print(f"\n--- Training P3VAE across Folds {run_folds} [{'Syn+Exp' if include_synthetic else 'Exp Only'}] ---")
     for k in run_folds:
-        fold_ckpt = TRAINED_MODEL_DIR / f"p3vae701b_{dataset_tag}_{mode_tag}_{TIMESTAMP}_fold{k + 1}.pt"
+        fold_ckpt = TRAINED_MODEL_DIR / f"p3vae702b_{dataset_tag}_{mode_tag}_{TIMESTAMP}_fold{k + 1}.pt"
         res = train_one_fold(
             X_cv=X_cv,
             row_maxes_cv=row_maxes_cv,
@@ -1713,18 +1707,33 @@ def main(
 
 if __name__ == "__main__":
     main(
-        h5_file="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261110b.h5",
-        split_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261110b",
-        output_dir=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261110b/exp/701b"),
-        encoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp/701b",
-        decoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701b",
+        h5_file="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261120.h5",
+        split_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261120",
+        output_dir=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261120/exp/702b"),
+        encoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp/702b",
+        decoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/702b",
         master_table_path="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/master_line_table.csv",
         include_synthetic=False,
         seeds=SEEDS,
-        dataset_tag='20261110b',
+        dataset_tag='20261120',
         target_names=['Ce', 'Gd', 'Sm', 'U'],
         include_lbx=False,
         sample_nums=None,
         folds=[0],
-        epochs=50,
+        epochs=50
     )
+
+    # main(
+    #     h5_file="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261120.h5",
+    #     split_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/fold_splits/processed-data_20261120",
+    #     output_dir=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261120/exp-syn/702b"),
+    #     encoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp-syn/702b",
+    #     decoder_dir="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp-syn/702b",
+    #     master_table_path="/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/master_line_table.csv",
+    #     include_synthetic=True,
+    #     seeds=SEEDS,
+    #     dataset_tag='20261120',
+    #     target_names=['Ce', 'Gd', 'Sm', 'U'],
+    #     include_lbx=False,
+    #     sample_nums=None,
+    # )

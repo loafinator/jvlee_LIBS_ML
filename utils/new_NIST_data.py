@@ -28,6 +28,41 @@ def clean_libs_spectrum(spectra_matrix: np.ndarray, window_size: int = 10, chunk
     return out
 
 
+def load_exp_7element_targets(
+    hf_exp: h5py.File,
+    host_elements: tuple[str, ...] = ('Li', 'K', 'Cl'),
+) -> tuple[np.ndarray, list[str]]:
+    """Combines host salt elements from y_aux with dopant elements from y."""
+    y_dop = hf_exp['y'][:]  # type: ignore
+    dop_names = [
+        e.decode('utf-8') if isinstance(e, bytes) else str(e)
+        for e in hf_exp['target_elements'][:]  # type: ignore
+    ]
+
+    if all(h in dop_names for h in host_elements):
+        return y_dop.astype(np.float32), dop_names  # type: ignore
+
+    if 'y_aux' not in hf_exp or 'y_aux_names' not in hf_exp:
+        raise KeyError("Host elements not in 'y' and 'y_aux'/'y_aux_names' missing from experimental HDF5.")
+
+    y_aux = hf_exp['y_aux'][:]  # type: ignore
+    aux_names = [
+        e.decode('utf-8') if isinstance(e, bytes) else str(e)
+        for e in hf_exp['y_aux_names'][:]  # type: ignore
+    ]
+
+    host_cols = []
+    present_hosts = []
+    for h in host_elements:
+        if h in aux_names:
+            host_cols.append(y_aux[:, aux_names.index(h)])  # type: ignore
+            present_hosts.append(h)
+
+    y_7 = np.column_stack(host_cols + [y_dop]).astype(np.float32)
+    names_7 = present_hosts + dop_names
+    return y_7, names_7
+
+
 def load_single_element_library(input_dir: Path) -> tuple[dict[str, np.ndarray], np.ndarray]:
     """Reads single-element NIST CSVs and normalizes each to 100% pure element basis."""
     csv_files = list(input_dir.glob("*.csv"))
@@ -78,38 +113,40 @@ def load_single_element_library(input_dir: Path) -> tuple[dict[str, np.ndarray],
 
 def calibrate_basis_to_experimental(
     basis_matrix: np.ndarray,       # [E, W] raw NIST basis already on exp_wl grid
-    all_elements: list[str],        # e.g. ['Li', 'K', 'Cl', 'Ce', 'Gd', 'Sm', 'U']
-    X_exp_train: np.ndarray,        # [N_train, W] non-lockbox experimental spectra (already cleaned)
+    all_elements: list[str],        # ['Li', 'K', 'Cl', 'Ce', 'Gd', 'Sm', 'U']
+    exp_h5_path: str | Path,
+    train_indices: np.ndarray,      # Global non-lockbox row indices in exp_h5_path
     y_exp_train: np.ndarray,        # [N_train, E] experimental wt% matching all_elements
     n_knots: int = 16,
+    max_per_group: int = 250,
 ) -> np.ndarray:
     """
     Fits per-element sensitivity scalars and a smooth 16-knot wavelength response
-    curve R(lambda) on non-lockbox experimental data so NIST basis spectra match
-    experimental peak heights across UV, VIS, and NIR.
+    curve R(lambda) on non-lockbox experimental data without loading all spectra into RAM.
     """
     rng = np.random.default_rng(42)
-    selected_indices = []
+    selected_local = []
     dopant_cols = [all_elements.index(d) for d in ['Ce', 'Gd', 'Sm', 'U'] if d in all_elements]
 
-    # Sample up to 1,000 shots per dopant (takes ALL non-lockbox shots for rare dopants like Gd)
     for col_i in dopant_cols:
         pos_idx = np.where(y_exp_train[:, col_i] > 0.05)[0]
         if len(pos_idx) > 0:
-            take = min(1000, len(pos_idx))
-            selected_indices.append(rng.choice(pos_idx, size=take, replace=False))
+            selected_local.append(rng.choice(pos_idx, size=min(max_per_group, len(pos_idx)), replace=False))
 
-    # Also include up to 1,000 pure-host (blank) shots to anchor Li, K, Cl baseline
     host_only_idx = np.where(np.all(y_exp_train[:, dopant_cols] <= 0.05, axis=1))[0]
     if len(host_only_idx) > 0:
-        selected_indices.append(rng.choice(host_only_idx, size=min(1000, len(host_only_idx)), replace=False))
+        selected_local.append(rng.choice(host_only_idx, size=min(max_per_group, len(host_only_idx)), replace=False))
 
-    idx = np.unique(np.concatenate(selected_indices))
-    C = (y_exp_train[idx] / 100.0).astype(np.float64)   # [N, E]
-    X_target = X_exp_train[idx].astype(np.float64)       # [N, W]
+    local_idx = np.unique(np.concatenate(selected_local))
+    global_idx = np.sort(train_indices[local_idx])
+
+    # Load only the ~1,250 selected calibration rows from HDF5 (~50 MB instead of 11 GB)
+    with h5py.File(exp_h5_path, 'r') as hf_exp:
+        X_target = hf_exp['X'][global_idx].astype(np.float64)  # type: ignore
+
+    C = (y_exp_train[local_idx] / 100.0).astype(np.float64)
     E, W = basis_matrix.shape
 
-    # Normalize each element's raw basis to max=1.0 first (fixes 2.41e9 vs 4.68e3 scale gap)
     norm_basis = basis_matrix.astype(np.float64).copy()
     for e in range(E):
         peak = norm_basis[e].max()
@@ -119,14 +156,12 @@ def calibrate_basis_to_experimental(
     knot_x = np.linspace(0, W - 1, n_knots)
     chan_x = np.arange(W, dtype=np.float64)
     targ_norm = X_target / np.maximum(np.linalg.norm(X_target, axis=1, keepdims=True), 1e-8)
+    del X_target
 
     def residuals(params: np.ndarray) -> np.ndarray:
-        log_elem_scale = params[:E]
-        log_irf_knots = params[E:]
-
-        elem_scale = np.exp(log_elem_scale)[:, None]                   # [E, 1]
-        irf_curve = np.exp(np.interp(chan_x, knot_x, log_irf_knots))   # [W]
-        cal_basis = norm_basis * elem_scale * irf_curve[None, :]       # [E, W]
+        elem_scale = np.exp(params[:E])[:, None]
+        irf_curve = np.exp(np.interp(chan_x, knot_x, params[E:]))
+        cal_basis = norm_basis * elem_scale * irf_curve[None, :]
 
         pred_raw = (C @ cal_basis).astype(np.float32)
         pred_clean = clean_libs_spectrum(pred_raw).astype(np.float64)
@@ -145,7 +180,6 @@ def calibrate_basis_to_experimental(
         print(f"  [{name:>2}]: {sc:.4f}")
 
     return calibrated_basis
-
 
 def synthetic_data_generator(
     nist_input_dir: str | Path,
@@ -168,23 +202,17 @@ def synthetic_data_generator(
     output_dir.mkdir(parents=True, exist_ok=True)
     input_path = Path(nist_input_dir).resolve()
 
-    # 1. Load non-lockbox experimental data for grid alignment & basis calibration
+    # 1. Load non-lockbox experimental metadata/targets only (~4 MB)
     with h5py.File(exp_h5_path, 'r') as hf_exp:
-        X_exp = hf_exp['X'][:]  # type: ignore
-        y_exp = hf_exp['y'][:]  # type: ignore
+        y_exp, target_elements = load_exp_7element_targets(hf_exp)
         exp_wl = hf_exp['wavelengths'][:].astype(np.float32)  # type: ignore
-        target_elements = [
-            e.decode('utf-8') if isinstance(e, bytes) else e
-            for e in hf_exp['target_elements'][:]  # type: ignore
-        ]
         if 'is_lockbox' not in hf_exp:
             raise KeyError(f"Missing 'is_lockbox' in {exp_h5_path}.")
         is_lockbox = hf_exp['is_lockbox'][:].astype(bool)  # type: ignore
 
-    train_mask = ~is_lockbox # type: ignore
-    X_exp_train = X_exp[train_mask] # type: ignore
-    y_exp_train = y_exp[train_mask] # type: ignore
-    print(f"Loaded {len(X_exp_train)} non-lockbox experimental shots for calibration (targets={target_elements}).") # type: ignore
+    train_indices = np.where(~is_lockbox)[0]  # type: ignore
+    y_exp_train = y_exp[train_indices]
+    print(f"Loaded {len(train_indices)} non-lockbox experimental shots for calibration (targets={target_elements}).")
 
     # 2. Load NIST singles and resample the 7 basis curves onto exp_wl
     print("Extracting single-element basis spectra from NIST CSV library...")
@@ -201,8 +229,9 @@ def synthetic_data_generator(
     calibrated_basis = calibrate_basis_to_experimental(
         basis_matrix=raw_basis,
         all_elements=target_elements,
-        X_exp_train=X_exp_train, # type: ignore
-        y_exp_train=y_exp_train, # type: ignore
+        exp_h5_path=exp_h5_path,
+        train_indices=train_indices,
+        y_exp_train=y_exp_train,
         n_knots=16,
     )
 
@@ -278,12 +307,12 @@ def synthetic_data_generator(
         compositions_dict[name] = dopant_metal_wt[:, idx] * 100.0
 
     compositions_df = pd.DataFrame(compositions_dict)
-    csv_out_path = output_dir / "calibrated_4dopant_compositions_wt_pct.csv"
+    csv_out_path = output_dir / "calibrated_7species_compositions_wt_pct.csv"
     compositions_df.to_csv(csv_out_path, index=False)
     print(f"Saved calibrated compositions manifest to: {csv_out_path}")
 
     # 5. Generate calibrated spectra, apply clean_libs_spectrum, and save HDF5
-    h5_out_path = output_dir / "calibrated_4dopant_synthetic_200k.h5"
+    h5_out_path = output_dir / "calibrated_7species_synthetic_200k.h5"
     num_wavelengths = len(exp_wl)
 
     with h5py.File(h5_out_path, "w") as hf:
@@ -323,12 +352,8 @@ def final_combo(
 
     with h5py.File(exp_h5_path, 'r') as hf_exp:
         X_exp = hf_exp['X'][:]  # type: ignore
-        y_exp = hf_exp['y'][:]  # type: ignore
+        y_exp, target_elements = load_exp_7element_targets(hf_exp)  # ['Li', 'K', 'Cl', 'Ce', 'Gd', 'Sm', 'U']
         exp_wl = hf_exp['wavelengths'][:]  # type: ignore
-        target_elements = [
-            e.decode('utf-8') if isinstance(e, bytes) else e
-            for e in hf_exp['target_elements'][:]  # type: ignore
-        ]
         groups_exp = hf_exp['groups'][:] if 'groups' in hf_exp else np.zeros(len(X_exp), dtype=np.int32)  # type: ignore
         if 'is_lockbox' not in hf_exp:
             raise KeyError(f"Missing 'is_lockbox' in {exp_h5_path}.")
@@ -393,5 +418,5 @@ if __name__ == "__main__":
         exp_h5_path=exp_path,
         syn_h5_path=syn_h5,
         syn_csv_path=syn_csv,
-        merged_h5_out=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261118.h5"),
+        merged_h5_out=Path("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/exp-syn_processed-data_20261120.h5"),
     )
