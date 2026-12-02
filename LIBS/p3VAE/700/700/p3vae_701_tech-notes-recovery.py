@@ -27,7 +27,7 @@ from datetime import datetime
 from typing import Any, cast
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from setup import add_project_root_to_path
 add_project_root_to_path(parent_generation=1)
 

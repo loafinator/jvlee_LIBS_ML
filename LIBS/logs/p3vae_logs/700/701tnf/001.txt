@@ -1,0 +1,106 @@
+Added to the sys.path: /lustre/home/leejv2/git_repos
+file_type_processing.py loading...
+speak.py loading...
+data_prep.py loading ...
+plotting.py loading...
+Added to the sys.path: /lustre/home/leejv2/git_repos
+debug.py loading...
+xpu_setup.py loading...
+gpu_setup.py loading...
+=== Starting Memory-Safe P3VAE (615 Arch) Encoder + Decoder Benchmark Pipeline [cuda] ===
+Dataset: 20261120 (exp) | Folds: 7 | Seeds: [42]
+Loaded 347985 total shots | Real: 147985 | Synthetic: 200000
+ℹ️ Host 'K' max is 44.15 wt% (> 12.0); scaling by 45.0 wt% to prevent [0,1] clamping.
+ℹ️ Host 'Cl' max is 63.43 wt% (> 12.0); scaling by 64.0 wt% to prevent [0,1] clamping.
+[Range Check] Fold 0: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 1: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 3.372 / train 6.040
+[Range Check] Fold 2: Ce: val 2.842 / train 2.842 | Gd: val 2.746 / train 2.937 | Sm: val 5.268 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 3: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 4: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.857 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 5: Ce: val 2.842 / train 2.842 | Gd: val 2.937 / train 2.937 | Sm: val 5.268 / train 5.857 | U: val 6.040 / train 6.040
+[Range Check] Fold 6: Ce: val 2.842 / train 2.842 | Gd: val 2.746 / train 2.937 | Sm: val 5.268 / train 5.857 | U: val 6.040 / train 6.040
+
+--- Training P3VAE across Folds [0] [Exp Only] ---
+[F1/7] spec_scaler scale_ = 0.61381
+=== Fold 1/7: train 106162 | val 17963 ===
+[F1] Epoch 001/200 [20.0s] | Train 1.0913 | Val 0.7039 | Dopant RMSE 0.8124 wt% | Recon 0.4366 | lr 1.00e-03
+[F1] Epoch 002/200 [19.1s] | Train 0.4685 | Val 0.5621 | Dopant RMSE 0.7027 wt% | Recon 0.3614 | lr 1.00e-03
+[F1] Epoch 003/200 [19.0s] | Train 0.4441 | Val 0.3863 | Dopant RMSE 0.4690 wt% | Recon 0.2945 | lr 1.00e-03
+[F1] Epoch 004/200 [19.3s] | Train 0.4319 | Val 0.3268 | Dopant RMSE 0.3446 wt% | Recon 0.2755 | lr 1.00e-03
+[F1] Epoch 005/200 [14.1s] | Train 0.4237 | Val 0.4527 | Dopant RMSE 0.4460 wt% | Recon 0.3699 | lr 1.00e-03
+[F1] Epoch 006/200 [17.3s] | Train 0.4169 | Val 0.3072 | Dopant RMSE 0.3347 wt% | Recon 0.2590 | lr 1.00e-03
+[F1] Epoch 007/200 [16.2s] | Train 0.4102 | Val 0.3138 | Dopant RMSE 0.3160 wt% | Recon 0.2705 | lr 1.00e-03
+[F1] Epoch 008/200 [18.6s] | Train 0.4041 | Val 0.3273 | Dopant RMSE 0.3343 wt% | Recon 0.2795 | lr 1.00e-03
+[F1] Epoch 009/200 [18.7s] | Train 0.3982 | Val 0.3508 | Dopant RMSE 0.4674 wt% | Recon 0.2606 | lr 1.00e-03
+[F1] Epoch 010/200 [13.5s] | Train 0.3932 | Val 0.2958 | Dopant RMSE 0.2988 wt% | Recon 0.2566 | lr 1.00e-03
+[F1] Epoch 011/200 [13.9s] | Train 0.3877 | Val 0.2969 | Dopant RMSE 0.3085 wt% | Recon 0.2556 | lr 1.00e-03
+[F1] Epoch 012/200 [15.0s] | Train 0.3836 | Val 0.3729 | Dopant RMSE 0.4491 wt% | Recon 0.2891 | lr 1.00e-03
+[F1] Epoch 013/200 [17.8s] | Train 0.3780 | Val 0.4695 | Dopant RMSE 0.3199 wt% | Recon 0.4257 | lr 1.00e-03
+[F1] Epoch 014/200 [15.5s] | Train 0.3705 | Val 0.3926 | Dopant RMSE 0.4286 wt% | Recon 0.3162 | lr 1.00e-03
+[F1] Epoch 015/200 [17.8s] | Train 0.3634 | Val 0.3242 | Dopant RMSE 0.3222 wt% | Recon 0.2795 | lr 1.00e-03
+[F1] Epoch 016/200 [13.6s] | Train 0.3468 | Val 0.3172 | Dopant RMSE 0.3594 wt% | Recon 0.2624 | lr 5.00e-04
+[F1] Epoch 017/200 [17.5s] | Train 0.3405 | Val 0.3014 | Dopant RMSE 0.3493 wt% | Recon 0.2494 | lr 5.00e-04
+[F1] Epoch 018/200 [13.9s] | Train 0.3358 | Val 0.2884 | Dopant RMSE 0.3347 wt% | Recon 0.2404 | lr 5.00e-04
+[F1] Epoch 019/200 [13.8s] | Train 0.3320 | Val 0.2962 | Dopant RMSE 0.3480 wt% | Recon 0.2446 | lr 5.00e-04
+[F1] Epoch 020/200 [22.0s] | Train 0.3288 | Val 0.3224 | Dopant RMSE 0.4178 wt% | Recon 0.2496 | lr 5.00e-04
+[F1] Epoch 021/200 [21.3s] | Train 0.3222 | Val 0.2771 | Dopant RMSE 0.3062 wt% | Recon 0.2364 | lr 2.50e-04
+[F1] Epoch 022/200 [16.9s] | Train 0.3195 | Val 0.2803 | Dopant RMSE 0.3211 wt% | Recon 0.2360 | lr 2.50e-04
+[F1] Epoch 023/200 [22.0s] | Train 0.3179 | Val 0.2824 | Dopant RMSE 0.3242 wt% | Recon 0.2372 | lr 2.50e-04
+[F1] Epoch 024/200 [18.3s] | Train 0.3165 | Val 0.2997 | Dopant RMSE 0.3861 wt% | Recon 0.2370 | lr 2.50e-04
+[F1] Epoch 025/200 [21.5s] | Train 0.3155 | Val 0.2915 | Dopant RMSE 0.3458 wt% | Recon 0.2406 | lr 2.50e-04
+[F1] Epoch 026/200 [13.4s] | Train 0.3128 | Val 0.2807 | Dopant RMSE 0.3268 wt% | Recon 0.2349 | lr 1.25e-04
+[F1] Epoch 027/200 [17.8s] | Train 0.3117 | Val 0.2817 | Dopant RMSE 0.3316 wt% | Recon 0.2346 | lr 1.25e-04
+[F1] Epoch 028/200 [17.1s] | Train 0.3111 | Val 0.2820 | Dopant RMSE 0.3330 wt% | Recon 0.2345 | lr 1.25e-04
+[F1] Epoch 029/200 [14.5s] | Train 0.3106 | Val 0.2811 | Dopant RMSE 0.3308 wt% | Recon 0.2343 | lr 1.25e-04
+[F1] Epoch 030/200 [17.5s] | Train 0.3102 | Val 0.2807 | Dopant RMSE 0.3293 wt% | Recon 0.2342 | lr 1.25e-04
+[F1] Early stop at epoch 30 (Best Dopant RMSE: 0.2988 wt%)
+
+✅ P3VAE Encoder OOF Summary | Mean Dopant RMSE: 0.2692 wt% | Mean R^2: 0.6417
+
+===============================================================================================
+ model: P3VAE Encoder
+ P3VAE Encoder OOF Benchmarks [Exp Only]
+===============================================================================================
+Element  | Strategy           | R^2      | MAE (wt%)  | RMSE (wt%) | Max True  
+-----------------------------------------------------------------------------------------------
+Ce       | Predict Zero       |   -0.950 |     1.1002 |     1.5761 |      2.842
+Ce       | Predict Mean       |    0.000 |     1.0477 |     1.1286 |      2.842
+Ce       | p3VAE Model        |    0.962 |     0.1115 |     0.2207 |      2.842
+-----------------------------------------------------------------------------------------------
+Gd       | Predict Zero       |   -0.211 |     0.3906 |     0.9349 |      2.937
+Gd       | Predict Mean       |   -0.000 |     0.6352 |     0.8494 |      2.937
+Gd       | p3VAE Model        |    0.699 |     0.1952 |     0.4657 |      2.937
+-----------------------------------------------------------------------------------------------
+Sm       | Predict Zero       |   -0.002 |     0.0049 |     0.1183 |      5.857
+Sm       | Predict Mean       |    0.000 |     0.0097 |     0.1182 |      5.857
+Sm       | p3VAE Model        |    0.134 |     0.0397 |     0.1100 |      5.857
+-----------------------------------------------------------------------------------------------
+U        | Predict Zero       |   -0.411 |     0.3756 |     0.6959 |      6.040
+U        | Predict Mean       |    0.000 |     0.4792 |     0.5858 |      6.040
+U        | p3VAE Model        |    0.771 |     0.1350 |     0.2803 |      6.040
+-----------------------------------------------------------------------------------------------
+=== Top 5 Worst Performing Composition Groups (wt%) ===
+Group 1255 | Shots: 1    | Log-MSE: 0.3755 | True: [0. 0. 0. 0.] | Pred Mean: [0.083 0.326 2.245 0.19 ]
+Group 1309 | Shots: 1    | Log-MSE: 0.3536 | True: [0. 0. 0. 0.] | Pred Mean: [0.075 0.186 2.204 0.169]
+Group 1250 | Shots: 1    | Log-MSE: 0.3484 | True: [0. 0. 0. 0.] | Pred Mean: [0.149 0.197 2.162 0.136]
+Group 1344 | Shots: 1    | Log-MSE: 0.3127 | True: [0. 0. 0. 0.] | Pred Mean: [0.108 0.045 2.026 0.116]
+Group 1338 | Shots: 1    | Log-MSE: 0.3029 | True: [0. 0. 0. 0.] | Pred Mean: [0.117 0.036 1.964 0.14 ]
+Saved Parity Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/encoder_benchmarks/exp/701tnf/p3vae_oof_parity_20261120_20261130_123143.png
+
+=========================================================================================================
+ P3VAE Decoder OOF Spectral Reconstruction Benchmarks [Exp Only]
+ Note: Full Decoder uses spectrum-encoded matrix residual (autoencoder upper bound);
+       True-Conc Physics uses 7 modeled elements + spectrum-inferred broadening.
+=========================================================================================================
+Decoder Pathway                                      | Spectral RMSE   | Overall R^2 
+---------------------------------------------------------------------------------------------------------
+Mean-Spectrum Baseline                               |         0.00645 |       0.5525
+Physics-Only Decoder (Pred Conc -> NIST)             |         0.00996 |      -0.0676
+Physics Decoder (True 7-Elem Conc + Pred Gamma)      |         0.00996 |      -0.0678
+Full P3VAE Decoder (Physics + Matrix Residual)       |         0.00311 |       0.8959
+=========================================================================================================
+Saved Spectral Overlay Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701tnf/p3vae_oof_spectra_full_20261120_20261130_123143.png
+Saved Spectral Overlay Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701tnf/p3vae_oof_spectra_physics_20261120_20261130_123143.png
+Saved Physics vs. Residual Breakdown Plot to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/decoder_benchmarks/exp/701tnf/p3vae_oof_physics_vs_residual_20261120_20261130_123143.png
+Cached compact P3VAE encoder + decoder results to: /lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/P3VAE/processed-data_20261120/exp/701tnf/p3vae_predictions_20261120.npz
+P3VAE Pipeline completed in 10.12 minutes.

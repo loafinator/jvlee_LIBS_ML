@@ -40,6 +40,25 @@ from utils import (
 # endregion
 # endregion
 
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Montserrat", "Arial", "Helvetica", "DejaVu Sans"],
+    "font.weight": "medium",
+    "font.size": 10,
+    "axes.titlesize": 11,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 10,
+    "axes.labelweight": "bold",
+    "mathtext.fontset": "dejavusans",
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+    "legend.fontsize": 8.5,
+    "figure.dpi": 300,
+    "savefig.dpi": 300,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+})
+
 def analyze_and_plot_peaks(file_path_or_data, threshold=65535, output_path='ms9_peak_histogram.png', delimiter=None):
     """
     Computes per-row max peaks and saves linear and log-scale histograms to a file.
@@ -673,7 +692,7 @@ def r2_rmse_2x2(
         if ylim is not None:
             y_min = np.clip(y_min, ylim[0], ylim[1])
             y_max = np.clip(y_max, ylim[0], ylim[1])
-        ax.vlines(x, y_min, y_max, color="#CCCCCC", linewidth=1.1, zorder=1)
+        # ax.vlines(x, y_min, y_max, color="#CCCCCC", linewidth=1.1, zorder=1)
 
         if ref_lines:
             for y_ref, ls in ref_lines:
@@ -796,11 +815,357 @@ def r2_rmse_2x2(
     print(f"Saved {png_path} (600 DPI) and {pdf_path}")
     plt.close(fig)
 
+def plot_figure2(save_path="figure2_model_comparison.png"):
+    # Forward prediction metrics (Spectra -> Concentration)
+    fwd_labels = ["Ce", "Gd", "Sm", "U"]
+    fwd_r2 = {
+        "PLS":    [0.838, 0.294, -0.104, 0.328],
+        "1D CNN": [0.961, 0.562,  0.029, 0.551],
+        "p³VAE":  [0.965, 0.568,  0.000, 0.563],
+    }
+    fwd_rmse = {
+        "PLS":    [0.451, 0.689, 0.578, 0.686],
+        "1D CNN": [0.222, 0.543, 0.542, 0.561],
+        "p³VAE":  [0.211, 0.539, 0.550, 0.553],
+    }
+
+    # Spectral reconstruction / reverse prediction metrics
+    rev_labels = ["Ce", "Gd", "Sm", "U", "Complex", "Trace"]
+    rev_r2 = {
+        "PLS":   [0.703, 0.201,  0.227,  0.075, 0.669, 0.877],
+        "MLP":   [0.760, 0.591, -4.211, -0.365, 0.973, 0.971],
+        "p³VAE": [0.954, 0.918,  0.781,  0.966, 0.984, 0.996],
+    }
+    # Scaled by 1e3 for clean axis ticks (× 10^-3 a.u.)
+    rev_rmse = {
+        "PLS":   [5.31, 8.78,  5.83,  9.51, 5.74, 3.48],
+        "MLP":   [4.41, 6.28, 22.20, 11.60, 1.65, 1.70],
+        "p³VAE": [2.10, 2.81,  4.55,  1.84, 1.28, 0.60],
+    }
+
+    colors = {
+        "PLS": "#7f8c8d",      # Muted slate gray
+        "1D CNN": "#2980b9",   # Steel blue
+        "MLP": "#2980b9",      # Steel blue (conventional NN baseline)
+        "p³VAE": "#c0392b",    # Deep crimson (proposed model)
+    }
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.5, 7.5), constrained_layout=True)
+    bar_w = 0.26
+
+    # --- Panel (a): Forward R² ---
+    ax = axes[0, 0]
+    x = np.arange(len(fwd_labels))
+    for i, model in enumerate(["PLS", "1D CNN", "p³VAE"]):
+        ax.bar(x + (i - 1) * bar_w, fwd_r2[model], width=bar_w,
+               label=model, color=colors[model], edgecolor="black", linewidth=0.5)
+    ax.axhline(0, color="black", linewidth=0.8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(fwd_labels)
+    ax.set_ylabel("$R^2$")
+    ax.set_ylim(-0.22, 1.12)
+    ax.set_title("(a) Forward Prediction ($R^2$)")
+    ax.grid(axis="y", linestyle="--", alpha=0.35)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="upper right")
+
+    # --- Panel (b): Forward RMSE ---
+    ax = axes[0, 1]
+    for i, model in enumerate(["PLS", "1D CNN", "p³VAE"]):
+        ax.bar(x + (i - 1) * bar_w, fwd_rmse[model], width=bar_w,
+               label=model, color=colors[model], edgecolor="black", linewidth=0.5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(fwd_labels)
+    ax.set_ylabel("RMSE (wt%)")
+    ax.set_ylim(0, 0.82)
+    ax.set_title("(b) Forward Prediction (RMSE)")
+    ax.grid(axis="y", linestyle="--", alpha=0.35)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="upper left")
+
+    # --- Panel (c): Spectral Reconstruction R² ---
+    ax = axes[1, 0]
+    x_rev = np.arange(len(rev_labels))
+    for i, model in enumerate(["PLS", "MLP", "p³VAE"]):
+        vals = rev_r2[model]
+        bars = ax.bar(x_rev + (i - 1) * bar_w, vals, width=bar_w,
+                      label=model, color=colors[model], edgecolor="black", linewidth=0.5)
+        # Annotate off-scale negative MLP values so Sm (-4.211) doesn't squash the y-axis
+        for bar, v in zip(bars, vals):
+            if v < -0.5:
+                ax.text(bar.get_x() + bar.get_width() / 2, -0.46, f"{v:.2f}",
+                        ha="center", va="bottom", fontsize=7.5, color="#1f618d", fontweight="bold")
+    ax.axhline(0, color="black", linewidth=0.8)
+    ax.set_xticks(x_rev)
+    ax.set_xticklabels(rev_labels)
+    ax.set_ylabel("$R^2$")
+    ax.set_ylim(-0.5, 1.15)
+    ax.set_title("(c) Spectral Reconstruction / Reverse Prediction ($R^2$)")
+    ax.grid(axis="y", linestyle="--", alpha=0.35)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="lower left")
+
+    # --- Panel (d): Spectral Reconstruction RMSE ---
+    ax = axes[1, 1]
+    for i, model in enumerate(["PLS", "MLP", "p³VAE"]):
+        ax.bar(x_rev + (i - 1) * bar_w, rev_rmse[model], width=bar_w,
+               label=model, color=colors[model], edgecolor="black", linewidth=0.5)
+    ax.set_xticks(x_rev)
+    ax.set_xticklabels(rev_labels)
+    ax.set_ylabel("RMSE ($\\times 10^{-3}$ a.u.)")
+    ax.set_yscale("log")
+    ax.set_ylim(0.4, 35)
+    ax.set_title("(d) Spectral Reconstruction / Reverse Prediction (RMSE)")
+    ax.grid(axis="y", which="both", linestyle="--", alpha=0.35)
+    ax.legend(frameon=True, facecolor="white", framealpha=0.9, loc="upper right")
+
+    fig.savefig(save_path)
+    plt.close(fig)
+    print(f"Saved {save_path}")
+
+def plot_figure2_blackwhite(save_path="figure2_model_comparison.png"):
+    # Forward prediction metrics (Spectra -> Concentration)
+    fwd_labels = ["Ce", "Gd", "Sm", "U"]
+    fwd_r2 = {
+        "PLS":    np.array([0.838, 0.294, -0.104, 0.328]),
+        "ConvNN": np.array([0.961, 0.562,  0.029, 0.551]),  # 1D CNN
+        "p3VAE":  np.array([0.965, 0.568,  0.000, 0.563]),
+    }
+    fwd_rmse = {
+        "PLS":    np.array([0.451, 0.689, 0.578, 0.686]),
+        "ConvNN": np.array([0.222, 0.543, 0.542, 0.561]),  # 1D CNN
+        "p3VAE":  np.array([0.211, 0.539, 0.550, 0.553]),
+    }
+
+    # Spectral reconstruction / reverse prediction metrics
+    rev_labels = ["Ce", "Gd", "Sm", "U", "Complex", "Trace"]
+    rev_r2 = {
+        "PLS":    np.array([0.703, 0.201,  0.227,  0.075, 0.669, 0.877]),
+        "ConvNN": np.array([0.760, 0.591, -4.211, -0.365, 0.973, 0.971]),  # MLP
+        "p3VAE":  np.array([0.954, 0.918,  0.781,  0.966, 0.984, 0.996]),
+    }
+    rev_rmse = {
+        "PLS":    np.array([5.31, 8.78,  5.83,  9.51, 5.74, 3.48]),
+        "ConvNN": np.array([4.41, 6.28, 22.20, 11.60, 1.65, 1.70]),  # MLP (×10^-3)
+        "p3VAE":  np.array([2.10, 2.81,  4.55,  1.84, 1.28, 0.60]),
+    }
+
+    # Colorblind-safe AND grayscale-distinct palette (light -> medium -> dark luminance)
+    styles = {
+        "PLS":    dict(color="#A6CEE3", marker="s", s=58*1.25, dx=-0.16, zorder=3,
+                       label="PLS (Forward / Reverse)"),
+        "ConvNN": dict(color="#F28E2B", marker="^", s=68*1.25, dx=0.00,  zorder=4,
+                       label="Conventional NN (1D CNN / MLP)"),
+        "p3VAE":  dict(color="#8B1E24", marker="o", s=68*1.25, dx=0.16,  zorder=5,
+                       label="p³VAE (Proposed)"),
+    }
+
+    def draw_dumbbell_panel(ax, labels, data_dict, ylabel, title, ylim=None, log_y=False, ref_zero=False):
+        x = np.arange(len(labels))
+        matrix = np.vstack([data_dict[k] for k in styles])
+        y_min = matrix.min(axis=0)
+        y_max = matrix.max(axis=0)
+        if ylim is not None:
+            y_min = np.clip(y_min, ylim[0], ylim[1])
+            y_max = np.clip(y_max, ylim[0], ylim[1])
+
+        # Vertical range stem linking models at each category
+        # ax.vlines(x, y_min, y_max, color="#B0B0B0", linewidth=1.3, zorder=1)
+
+        if ref_zero:
+            ax.axhline(0.0, color="#666666", linestyle="--", linewidth=0.9, zorder=1)
+
+        for key, st in styles.items():
+            vals = data_dict[key]
+            mask = np.ones_like(vals, dtype=bool)
+            if ylim is not None:
+                mask = (vals >= ylim[0]) & (vals <= ylim[1])
+            ax.scatter(
+                x[mask] + st["dx"], # type: ignore
+                vals[mask],
+                color=st["color"],
+                marker=st["marker"],
+                s=st["s"],
+                edgecolors="black",
+                linewidths=0.85,
+                zorder=st["zorder"],
+                label=st["label"],
+            )
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels)
+        ax.set_xlim(-0.55, len(labels) - 0.45)
+        if log_y:
+            ax.set_yscale("log")
+        if ylim is not None:
+            ax.set_ylim(*ylim)
+        ax.set_ylabel(ylabel)
+        ax.set_title(title, pad=8)
+        ax.grid(axis="y", which="both" if log_y else "major", linestyle=":", alpha=0.45, zorder=0)
+
+    fig, axes = plt.subplots(2, 2, figsize=(11.0, 7.4))
+    (ax_a, ax_b), (ax_c, ax_d) = axes
+
+    # (a) Forward R^2
+    draw_dumbbell_panel(
+        ax_a, fwd_labels, fwd_r2,
+        ylabel="$R^2$",
+        title="(a) Forward Concentration Prediction ($R^2$)",
+        ylim=(-0.22, 1.10),
+        ref_zero=True,
+    )
+
+    # (b) Forward RMSE
+    draw_dumbbell_panel(
+        ax_b, fwd_labels, fwd_rmse,
+        ylabel="RMSE (wt%)",
+        title="(b) Forward Concentration Prediction (RMSE)",
+        ylim=(0.0, 0.78),
+    )
+
+    # (c) Spectral Reconstruction R^2
+    c_ylim = (-0.55, 1.12)
+    draw_dumbbell_panel(
+        ax_c, rev_labels, rev_r2,
+        ylabel="$R^2$",
+        title="(c) Spectral Reconstruction / Reverse Prediction ($R^2$)",
+        ylim=c_ylim,
+        ref_zero=True,
+    )
+    # Callout annotation for off-scale MLP Sm (-4.211)
+    for idx, val in enumerate(rev_r2["ConvNN"]):
+        if val < c_ylim[0]:
+            ax_c.annotate(
+                f"MLP\n({val:.2f})",
+                xy=(idx, c_ylim[0] + 0.01),
+                xytext=(idx, c_ylim[0] + 0.24),
+                ha="center",
+                va="bottom",
+                fontsize=8.2,
+                fontweight="bold",
+                color="black",
+                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85),
+                arrowprops=dict(arrowstyle="->", color="black", lw=1.1),
+            )
+
+    # (d) Spectral Reconstruction RMSE (Log scale avoids clipping MLP Sm = 22.2)
+    draw_dumbbell_panel(
+        ax_d, rev_labels, rev_rmse,
+        ylabel="RMSE ($\\times 10^{-3}$ a.u.)",
+        title="(d) Spectral Reconstruction / Reverse Prediction (RMSE)",
+        ylim=(0.4, 35.0),
+        log_y=True,
+    )
+
+    # Shared legend at top
+    handles, labels = ax_a.get_legend_handles_labels()
+    fig.legend(
+        handles, labels,
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.99),
+        ncol=3,
+        prop={"size": 10.5, "weight": "bold"},  # Increases font size and makes it bold
+        markerscale=1.25,                      # Scales up the square, triangle, and circle icons in the legend
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CCCCCC",
+    )
+
+    plt.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(save_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"Saved {save_path}")
+
+def plot_figure3(npz_path, save_path="figure3_spectral_reconstruction.png"):
+    """
+    Plots representative experimental and p3VAE reconstructed LIBS spectra
+    from the 6-sample evaluation arrays stored in the .npz archive.
+    """
+    data = np.load(Path(npz_path).resolve(), allow_pickle=True)
+    keys = set(data.files)
+    print("Available keys in .npz:", sorted(keys))
+
+    def get_key(candidates):
+        for k in candidates:
+            if k in keys:
+                return np.asarray(data[k], dtype=float)
+        return None
+
+    wavelengths = get_key(["wavelengths", "wl", "lambda", "grid"])
+    if wavelengths is None:
+        wavelengths = np.linspace(250.0, 1000.0, 10000)
+
+    X_true = get_key(["x_true_plot_cv", "x_true_plot", "X_true", "x_true"])
+    X_pred = get_key(["x_pred_plot_cv", "x_pred_plot", "X_pred", "x_pred"])
+    S_phys = get_key(["s_phys_plot_cv", "x_phys_plot_cv", "S_phys", "s_phys", "oof_phys_spec"])
+    S_mat  = get_key(["s_mat_plot_cv", "x_mat_plot_cv", "S_mat", "s_mat", "oof_res_spec"])
+
+    if X_true is None or X_pred is None:
+        raise KeyError(
+            f"Could not find spectrum arrays in {npz_path}. Available keys: {sorted(keys)}"
+        )
+
+    # Row order in x_true_plot_cv: [0: Ce, 1: Gd, 2: Sm, 3: U, 4: Complex, 5: Trace]
+    target_cases = [
+        {"row": 0, "label": "(a) Pure Ce (Sample 352, 2.84 wt% Ce)"},
+        {"row": 3, "label": "(b) Pure U (Sample 19216, 3.27 wt% U)"},
+        {"row": 4, "label": "(c) Complex Mixture (Sample 0, 0.96 wt% Ce + 0.96 wt% Gd)"},
+        {"row": 5, "label": "(d) Trace Dopant (Sample 57626, 0.03 wt% Ce)"},
+    ]
+
+    fig, axes = plt.subplots(
+        len(target_cases), 1, figsize=(10.5, 9.5), sharex=True, constrained_layout=True
+    )
+
+    for ax, case in zip(axes, target_cases):
+        r = case["row"]
+        y_t = X_true[r].squeeze()
+        y_p = X_pred[r].squeeze()
+
+        ss_res = np.sum((y_t - y_p) ** 2)
+        ss_tot = np.sum((y_t - np.mean(y_t)) ** 2)
+        r2 = 1.0 - (ss_res / max(ss_tot, 1e-12))
+        rmse = np.sqrt(np.mean((y_t - y_p) ** 2))
+
+        ax.plot(wavelengths, y_t, color="black", linewidth=0.9, alpha=0.85, label="Experimental Spectrum")
+        ax.plot(
+            wavelengths, y_p, color="#c0392b", linestyle="--", linewidth=0.9,
+            label="$p^3$VAE Reconstruction ($S_{\\mathrm{phys}} + S_{\\mathrm{mat}}$)"
+        )
+
+        if S_phys is not None and len(S_phys) > r:
+            ax.plot(
+                wavelengths, S_phys[r].squeeze(), color="#2980b9", linestyle=":",
+                linewidth=0.85, alpha=0.85, label="Physics Decoder ($S_{\\mathrm{phys}}$)"
+            )
+        if S_mat is not None and len(S_mat) > r:
+            ax.plot(
+                wavelengths, S_mat[r].squeeze(), color="#27ae60",
+                linewidth=1.0, alpha=0.85, label="Matrix Decoder ($S_{\\mathrm{mat}}$)"
+            )
+
+        ax.set_ylabel("Norm. Intensity")
+        ax.set_title(f"{case['label']}  |  $R^2 = {r2:.3f}$, RMSE $= {rmse:.2e}$ a.u.")
+        ax.grid(True, linestyle="--", alpha=0.3)
+
+    axes[0].legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.92, ncol=2)
+    axes[-1].set_xlabel("Wavelength (nm)")
+    axes[-1].set_xlim(250, 1000)
+
+    out = Path(save_path).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=300)
+    plt.close(fig)
+    print(f"Saved {out}")
+
 if __name__ == '__main__':
     print('Hi')
 
-    analyze_and_plot_peaks(
-        file_path_or_data='/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/backups/csvs/Awilliams/DATA BACKUP/Backup 9-12-2016/Spectra/Molten Salt Aerosol/MS14 5 wt_ CeCl3/Data/MS14 Rep 5.csv',
-        threshold=65535,
-        output_path='/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/backups/csvs/plots/MS14_Rep5_peak_histogram.png'
-    )
+    # analyze_and_plot_peaks(
+    #     file_path_or_data='/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/backups/csvs/Awilliams/DATA BACKUP/Backup 9-12-2016/Spectra/Molten Salt Aerosol/MS14 5 wt_ CeCl3/Data/MS14 Rep 5.csv',
+    #     threshold=65535,
+    #     output_path='/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/data/backups/csvs/plots/MS14_Rep5_peak_histogram.png'
+    # )
+
+    # 1. Generate Figure 2 immediately from your updated Table 2 metrics
+    plot_figure2_blackwhite("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/tech-notes/figure2_model_comparison.png")
+
+    # 2. Point this to your saved .npz file to generate Figure 3
+    # plot_figure3("/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/p3VAE/npzs/processed-data_20261120/exp/703/p3vae_predictions_20261120.npz", "/lustre/home/leejv2/git_repos/jvlee_LIBS_ML/LIBS/plots/tech-notes/figure3_spectral_reconstruction.png")
